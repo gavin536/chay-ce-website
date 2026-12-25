@@ -1,3 +1,4 @@
+import ChayPreview from "next/image";
 import type { Metadata } from "next";
 import { CommunityFeedbackForm } from "./components/CommunityFeedbackForm";
 import { MerchPreviewButton } from "./components/MerchPreviewButton";
@@ -243,6 +244,7 @@ export default async function Home() {
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#home">Home</a>
           <a href="#downloads">Downloads</a>
+          <a href="#chayfire">Chay_AI</a>
           <a href="https://scymplex.com/" target="_blank" rel="noreferrer">
             Addons made by Scymplex
           </a>
@@ -327,6 +329,52 @@ export default async function Home() {
           {addonCards.map((card) => (
             <DownloadCard key={card.title} card={card} />
           ))}
+        </div>
+      </section>
+
+      <section id="chayfire" aria-labelledby="chayfire-title">
+        <style>{`
+          #chayfire{scroll-margin-top:clamp(155px,19vh,245px);background:transparent;color:white;border-block:1px solid #400000;padding:clamp(38px,5vw,84px) 6vw}
+          #chayfire .ca-wrap{display:grid;grid-template-columns:1fr 1fr;gap:5vw;max-width:1540px;margin:auto;align-items:center}
+          #chayfire h2{font-size:clamp(40px,4vw,72px);margin:14px 0 18px;line-height:1.05;color:white}
+          #chayfire p{font-size:17px;line-height:1.6;margin:10px 0;color:#eee}
+          #chayfire .ca-label{font:bold 13px Arial,sans-serif;letter-spacing:.17em;color:#fff;border-left:4px solid #f00;padding-left:12px}
+          #chayfire .ca-buttons{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 16px}
+          #chayfire .ca-buttons a{pointer-events:auto;color:white;border:1px solid #ed2020;background:#080808}
+          #chayfire .ca-buttons a:first-child{background:linear-gradient(#ed1111,#970000)}
+          #chayfire .ca-buttons a:hover{box-shadow:0 0 18px #f004;border-color:white}
+          #chayfire small,#chayfire summary{font-size:15px;line-height:1.6;color:#ddd}
+          #chayfire details{margin-top:18px;border-top:1px solid #ffffff30;padding-top:14px}
+          #chayfire summary{cursor:pointer;color:white;font-weight:700}
+          #chayfire .ca-gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+          #chayfire .ca-gallery a{display:block;color:white;text-decoration:none;font-size:15px;font-weight:600}
+          #chayfire .ca-gallery img{display:block;width:100%;height:auto;border:1px solid #ffffff40;border-radius:9px;margin-bottom:10px}
+          #chayfire .ca-gallery a:hover img{border-color:#f22}
+          @media(max-width:1050px){#chayfire .ca-wrap{grid-template-columns:1fr}}
+          @media(max-width:560px){#chayfire .ca-gallery{grid-template-columns:1fr}#chayfire .ca-buttons a{width:100%}}
+        `}</style>
+        <div className="ca-wrap">
+          <div>
+            <div className="ca-label">TWITCH / OBS</div>
+            <h2 id="chayfire-title">Chay_AI</h2>
+            <p>Give your Twitch chat a voice. Choose a name and personality, then let viewers ask questions in chat and hear replies on stream.</p>
+            <p>Bring raids, follows, Bits and subscriptions into OBS with one Browser Source. The AI and voice run on your PC.</p>
+            <div className="ca-buttons">
+              <a className="primary-button" href="https://github.com/gavin536/chayfire-releases/releases/latest/download/EmberSetup.exe">Download Chay_AI</a>
+              <a className="secondary-button" href="http://localhost:3000/#updates" target="_blank" rel="noopener noreferrer">Update Chay_AI</a>
+            </div>
+            <small>Windows 10 or 11 · 64-bit · 3 GB free space · 1.12 GB model download on first launch</small>
+            <details><summary>How to install or update</summary>
+              <p>First time? Download Chay_AI, run EmberSetup.exe and open Walkthrough. Allow the first download to finish.</p>
+              <p>Updating? End your stream, save your settings and keep Chay_AI open. Select Update Chay_AI and confirm the restart.</p>
+              <p>If the page won’t open, use Settings → Optional settings → Performance &amp; updates → Check for updates in the app.</p>
+            </details>
+            <details><summary>What’s New</summary><p>Try three OBS designs, preview alerts privately and add your own pictures. Chay_AI also includes connection checks and a recovery option for upgrades.</p></details>
+          </div>
+          <div className="ca-gallery">
+            <a href="/images/chay-ai/dashboard.webp" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/dashboard.webp" alt="Chay_AI dashboard with Twitch listening and OBS connected" width={1075} height={911}/>Dashboard ↗</a>
+            <a href="/images/chay-ai/alerts.jpg" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/alerts.jpg" alt="Neon glow, Forged steel and Portrait raid alerts" width={1060} height={850}/>OBS alert designs ↗</a>
+          </div>
         </div>
       </section>
 
