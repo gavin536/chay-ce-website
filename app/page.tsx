@@ -158,7 +158,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayChat",
     label: "ADDON",
-    image: "/images/chay-logo.png",
+    image: "/images/new-dragon.webp",
     description:
       "ChayChat is a custom chat and whisper interface designed to make World of Warcraft conversations cleaner, easier to follow, and more stream-friendly.\n\nThe addon provides dedicated whisper popout windows so conversations can be separated from the normal Blizzard chat frame. Messages are presented in a cleaner layout with configurable appearance, improved readability, and dedicated reply controls.\n\nChayChat supports normal character whispers and Battle.net whispers, including outgoing message handling, item-link insertion, Shift-click item links, and Blizzard Link to Chat functionality.\n\nThe interface is designed to reduce clutter while keeping important conversations visible during gameplay and streaming.",
     href: "https://www.curseforge.com/wow/addons/chaychat",
@@ -169,7 +169,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayAlert HUD",
     label: "ADDON",
-    image: "/images/chay-logo.png",
+    image: "/images/new-dragon.webp",
     description:
       "ChayAlert HUD is a configurable combat mechanic alert system for World of Warcraft dungeons and raids. It is designed to surface important encounter information clearly without overwhelming the player with unnecessary alerts.\n\nThe addon supports movable alert circles and an optional timeline HUD for tracking important upcoming mechanics. Alerts can be filtered by role using Tank, Healer, DPS, Auto, or All profiles, with recommended mechanics tailored to the selected role.\n\nIndividual abilities can be configured separately, including whether they are enabled, whether they display a circle, whether they appear on the timeline, and whether they use sounds or text-to-speech. ChayAlert HUD also supports per-ability preview controls, mechanic categories, customizable fonts, textures, colors, positioning, sizing, and SharedMedia integration.\n\nAdditional functionality includes configurable tank-buster alerts, supported tank-swap voice handling, customizable TTS behavior, profile import/export, character profile copying, and extensive layout customization.\n\nThe goal of ChayAlert HUD is to provide a flexible encounter-alert system that lets players control exactly what information they want to see and hear.",
     href: "https://www.curseforge.com/wow/addons/chayalert-hud",
@@ -180,7 +180,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayLFGRegions",
     label: "ADDON",
-    image: "/images/chay-logo.png",
+    image: "/images/new-dragon.webp",
     description:
       "ChayLFGRegions enhances the World of Warcraft Group Finder by adding useful regional information directly to group listings.\n\nThe addon makes it easier to understand where listings are coming from before joining, helping players evaluate groups and recognize regional group composition at a glance.\n\nRegion information is integrated into the existing Group Finder workflow so players do not need to leave the game or manually research realms.\n\nThe addon keeps Blizzard's normal Group Finder experience intact while adding the additional regional context in a lightweight way.",
     href: "https://www.curseforge.com/wow/addons/chaylfgregions",
@@ -191,7 +191,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayProcs",
     label: "ADDON",
-    image: "/images/chay-logo.png",
+    image: "/images/new-dragon.webp",
     description:
       "ChayProcs is a customizable World of Warcraft proc tracker for keeping important ability procs and stacks visible during combat.\n\nOriginally built for Demonology Warlocks, it supports Demonic Core tracking and additional proc displays such as Voidfall where configured.\n\nYou can customize the position, size, visibility, icons, and visual alert behavior of supported trackers. Optional sounds help make important proc states easier to notice.\n\nBuilt-in test controls let you preview and position displays without waiting for a proc to occur naturally.\n\nChayProcs keeps proc information visible without replacing your normal action bars or rotation.",
     href: "https://www.curseforge.com/wow/addons/chaydemoniccore",
@@ -238,7 +238,7 @@ export default async function Home() {
         <div className="header-wordmark-bg" aria-hidden="true" />
 
         <a className="brand-mark" href="#home" aria-label="CHAY_CE home">
-          <img src="/images/chay-logo.png" alt="CHAY_CE" />
+          <img src="/images/new-dragon.webp" alt="CHAY_CE" />
         </a>
 
         <nav className="main-nav" aria-label="Main navigation">
@@ -303,7 +303,7 @@ export default async function Home() {
               muted
               playsInline
               preload="auto"
-              poster="/images/chay-dragon.jpg"
+              poster="/images/new-dragon.webp"
             />
           </div>
 
@@ -349,6 +349,7 @@ export default async function Home() {
           #chayfire .ca-gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}
           #chayfire .ca-gallery a{display:block;color:white;text-decoration:none;font-size:15px;font-weight:600}
           #chayfire .ca-gallery img{display:block;width:100%;height:auto;border:1px solid #ffffff40;border-radius:9px;margin-bottom:10px}
+          @media(min-width:561px){#chayfire .ca-gallery{grid-template-columns:1fr 1.36fr;align-items:center}#chayfire .ca-gallery a:last-child{grid-column:2;grid-row:1 / span 2}}
           #chayfire .ca-gallery a:hover img{border-color:#f22}
           @media(max-width:1050px){#chayfire .ca-wrap{grid-template-columns:1fr}}
           @media(max-width:560px){#chayfire .ca-gallery{grid-template-columns:1fr}#chayfire .ca-buttons a{width:100%}}
@@ -363,7 +364,7 @@ export default async function Home() {
               <a className="primary-button" href="https://github.com/gavin536/chayfire-releases/releases/latest/download/Chay_AI-Setup.exe">Download Chay_AI</a>
               <a className="secondary-button" href="http://localhost:3000/#updates" target="_blank" rel="noopener noreferrer">Update Chay_AI</a>
             </div>
-            <small>Windows 10 or 11 · 64-bit · 3 GB free space · 1.12 GB model download on first launch</small>
+            <small>Windows 10 or 11 · 64-bit</small>
             <details><summary>How to install or update</summary>
               <p>First time? Download Chay_AI, run Chay_AI-Setup.exe and open Walkthrough. Allow the first download to finish.</p>
               <p>Updating? End your stream, save your settings and keep Chay_AI open. Select Update Chay_AI and confirm the restart.</p>
@@ -374,6 +375,7 @@ export default async function Home() {
           <div className="ca-gallery">
             <a href="/images/chay-ai/dashboard.webp" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/dashboard.webp" alt="Chay_AI dashboard with Twitch listening and OBS connected" width={1075} height={911}/>Dashboard ↗</a>
             <a href="/images/chay-ai/alerts-six.jpg" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/alerts-six.jpg" alt="Six Chay_AI OBS alerts, including Dragon Wings, Redline and Obsidian Glass" width={1060} height={850}/>OBS alert designs ↗</a>
+            <a href="/images/chay-ai/companion.webp" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/companion.webp" alt="Chay_AI Companion settings showing 12 personalities, custom instructions and reply length" width={952} height={1255}/>Companion settings ↗</a>
           </div>
         </div>
       </section>

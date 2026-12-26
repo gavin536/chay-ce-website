@@ -26,7 +26,7 @@ body {
   min-height: 100vh;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.92) 72%, #000 100%),
-    url("/images/chay-dragon.jpg") center top / cover fixed no-repeat;
+    url("/images/new-dragon.webp") center top / cover fixed no-repeat;
   color: var(--text);
   font-family:
     "Trebuchet MS",
