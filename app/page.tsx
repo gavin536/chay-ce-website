@@ -360,20 +360,20 @@ export default async function Home() {
             <p>Give your Twitch chat a voice. Choose a name and personality, then let viewers ask questions in chat and hear replies on stream.</p>
             <p>Bring raids, follows, Bits and subscriptions into OBS with one Browser Source. The AI and voice run on your PC.</p>
             <div className="ca-buttons">
-              <a className="primary-button" href="https://github.com/gavin536/chayfire-releases/releases/latest/download/EmberSetup.exe">Download Chay_AI</a>
+              <a className="primary-button" href="https://github.com/gavin536/chayfire-releases/releases/latest/download/Chay_AI-Setup.exe">Download Chay_AI</a>
               <a className="secondary-button" href="http://localhost:3000/#updates" target="_blank" rel="noopener noreferrer">Update Chay_AI</a>
             </div>
             <small>Windows 10 or 11 · 64-bit · 3 GB free space · 1.12 GB model download on first launch</small>
             <details><summary>How to install or update</summary>
-              <p>First time? Download Chay_AI, run EmberSetup.exe and open Walkthrough. Allow the first download to finish.</p>
+              <p>First time? Download Chay_AI, run Chay_AI-Setup.exe and open Walkthrough. Allow the first download to finish.</p>
               <p>Updating? End your stream, save your settings and keep Chay_AI open. Select Update Chay_AI and confirm the restart.</p>
               <p>If the page won’t open, use Settings → Optional settings → Performance &amp; updates → Check for updates in the app.</p>
             </details>
-            <details><summary>What’s New</summary><p>Try three OBS designs, preview alerts privately and add your own pictures. Chay_AI also includes connection checks and a recovery option for upgrades.</p></details>
+            <details><summary>What’s New</summary><p>Choose from six OBS alert designs and six animations, including a longer Chay_AI Burst. Mix and match 19 font options, try your own portrait and preview the motion privately before going live.</p><p>Test all 12 personalities in Companion. Fast Mode targets 12–22 words and speeds up speech by about 16%. Turn it off to use your saved reply length.</p></details>
           </div>
           <div className="ca-gallery">
             <a href="/images/chay-ai/dashboard.webp" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/dashboard.webp" alt="Chay_AI dashboard with Twitch listening and OBS connected" width={1075} height={911}/>Dashboard ↗</a>
-            <a href="/images/chay-ai/alerts.jpg" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/alerts.jpg" alt="Neon glow, Forged steel and Portrait raid alerts" width={1060} height={850}/>OBS alert designs ↗</a>
+            <a href="/images/chay-ai/alerts-six.jpg" target="_blank" rel="noopener noreferrer"><ChayPreview unoptimized src="/images/chay-ai/alerts-six.jpg" alt="Six Chay_AI OBS alerts, including Dragon Wings, Redline and Obsidian Glass" width={1060} height={850}/>OBS alert designs ↗</a>
           </div>
         </div>
       </section>
