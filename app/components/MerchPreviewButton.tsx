@@ -66,7 +66,7 @@ export function MerchPreviewButton() {
               X
             </button>
             <p className="panel-kicker" id={titleId}>Merch Preview</p>
-            <img src="/images/Merch.png" alt="CHAY_CE merch preview" />
+            <img src="/images/merch-centered-hd-v2.png" alt="CHAY_CE merch preview" />
           </div>
         </div>
       ) : null}

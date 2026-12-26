@@ -136,7 +136,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayBar",
     label: "ADDON",
-    image: "/images/chaybar-card.png",
+    image: "/images/chay-addon-dragon-v2.webp",
     description:
       "ChayBar is a lightweight World of Warcraft action bar addon designed around the CHAY_CE visual style.\n\nIt provides a cleaner action bar presentation focused on visibility, responsiveness, customization, and performance while maintaining the core functionality expected from World of Warcraft ability bars.\n\nThe addon is designed to fit naturally into custom UI layouts and reduce unnecessary visual clutter while keeping abilities easy to identify during combat.\n\nChayBar is intended for players who want a clean custom action-bar solution without requiring a much larger full UI replacement.",
     href: "https://www.curseforge.com/wow/addons/chaybar",
@@ -147,7 +147,7 @@ const addonCards: DownloadCard[] = [
   {
     title: "ChayImages",
     label: "ADDON",
-    image: "/images/chayimages-card.png",
+    image: "/images/chay-addon-dragon-v2.webp",
     description:
       "ChayImages is a collection of custom CHAY_CE artwork, textures, logos, and visual assets created for World of Warcraft user interfaces.\n\nThe package is intended for players who want to build a consistent CHAY_CE-themed UI across compatible addons and interface elements.\n\nIncluded assets can be used for backgrounds, logos, decorative elements, and other visual customization where supported.\n\nChayImages focuses on visual assets rather than gameplay functionality and acts as a companion package for CHAY_CE interface customization.",
     href: "https://www.curseforge.com/wow/addons/chayimages",
