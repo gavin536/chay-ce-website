@@ -267,16 +267,21 @@ export default async function Home() {
             <strong data-chay-steel="true">Chay_CE</strong>
             <em>Ecosystem</em>
           </h1><style>{`
-main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
- zoom:.9;
- filter:drop-shadow(0 1px 0 #ae0000) drop-shadow(0 3px 4px #000)!important;
-}
+/* Chay silver hero */
+main.site-shell .hero-copy h1 {container-type:inline-size}
+main.site-shell .hero-copy h1>:is(span,em){
+ font-style:normal;font-weight:800;line-height:1.08;color:#fff;text-shadow:0 2px 5px #000}
+main.site-shell .hero-copy h1>span{font-size:clamp(16px,4.4cqi,36px);letter-spacing:.16em}
+main.site-shell .hero-copy h1>em{font-size:min(12cqi,92px);letter-spacing:.035em}
+main.site-shell .hero-copy h1>strong[data-chay-steel]{
+ font-size:min(25cqi,171px)!important;color:#eee!important;
+ margin:.06em 0 .14em!important;
+ filter:drop-shadow(0 2px 0 #bd0912) drop-shadow(0 4px 4px #000)!important}
 @supports (background-clip:text){
- main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
- background-image:linear-gradient(178deg,#fff 1%,#aaa 12%,#390408 26%,#97000b 39%,#ff3838 47%,#560004 51%,#100307 66%,#bb0011 82%,#ff6159 91%,white 100%)!important;
- background-clip:text!important;-webkit-background-clip:text!important;
- }
-}
+ main.site-shell .hero-copy h1>strong[data-chay-steel]{
+ background:linear-gradient(175deg,#fff 15%,#b3b6bf 33%,#fff 47%,#858995 50%,#e3e5eb 68%,#fff 77%,#b32a33 96%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:.005em #fff}}
 `}</style><style>{`@font-face{font-family:ChaySteel;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkVVQ8kAAAEoAAAAYGNtYXABVwGGAAABpAAAAFxnbHlmL8t2XQAAAhAAAAFkaGVhZDAk9NYAAACsAAAANmhoZWEFigGAAAAA5AAAACRobXR4DLsATAAAAYgAAAAcbG9jYQEPAW8AAAIAAAAAEG1heHAACgAZAAABCAAAACBuYW1lijh6EgAAA3QAAADqcG9zdALUAM8AAARgAAAAMgABAAAAAQAAF4o5C18PPPUAAwPoAAAAAOdYWOAAAAAA51hY4AAA/xsCXQMbAAAAAwACAAAAAAAAAAEAAAMq/xAAAAJzAAD/9QJdAAEAAAAAAAAAAAAAAAAAAAAHAAEAAAAHABcAAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwHSAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEMAeQMq/xAAAAMqAPAAAAAAAAAAAAAAAAAAAAAgAAACAAAAAnMAFAGmAAwBiAAOAYgAAAFwABoCIgAEAAAAAgAAAAMAAAAUAAMAAQAAABQABABIAAAADgAIAAIABgBDAEUAXwBhAGgAef//AAAAQwBFAF8AYQBoAHn///++/8H/pv+i/5r/iwABAAAAAAAAAAAAAAAAAAAAAAAAAB4APQBlAIAAjACyAAEAFP+4Al0DGwAMAAABByciAxIFByQDEjc2Al2PDeVLFAGrwv7XUW6j3wMb00L+3v76OHJjAUcBWisFAAEADP+dAZgC1AAQAAATNxUzFxEXBzcRJyMRFyM3EQySmEgalRIhViSuIQJedv5o/q4Ua3EBSDD+oigoAigAAgAO//cBeQHaABAAFgAAEzMXERcjJwcnNTc3NScjBzcXBwcVFzcn4EsnhgmRSz6eIFZTLJ1jFSBYAdpv/sItLDVSeEkmKDE+ZMInIEQfHQABAAD/GwGTAdgADAAAETMHFzcnMwcDBzc3A7AdRE8diiG1mFMjdAHYHt/dIC398ICVcAGKAAABABoAAAFKAD8AAwAAMzczFxo4wDg/PwABAAT/sQINAuoAFQAAEyE3BycjFSEHJyMVFzcHJgU3NSc3NQUBhoJeC+QBDGcCo9N3SXr+wjtAQALAKrc10msZ4wxH61gJSvYiNtQAAAAKAH4AAQAAAAAAAQAKAAAAAQAAAAAAAgAHAAoAAQAAAAAAAwAKABEAAQAAAAAABAAKAAAAAQAAAAAABgAJABsAAwABBAkAAQAUACQAAwABBAkAAgAOADgAAwABBAkAAwAUAEYAAwABBAkABAAUACQAAwABBAkABgASAFpDaGF5IFN0ZWVsUmVndWxhckNoYXlTdGVlbDFDaGF5U3RlZWwAQwBoAGEAeQAgAFMAdABlAGUAbABSAGUAZwB1AGwAYQByAEMAaABhAHkAUwB0AGUAZQBsADEAQwBoAGEAeQBTAHQAZQBlAGwAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAmAEsARABcAQIAKAFfAAA=) format("truetype");font-display:swap}
 .hero-copy h1>strong[data-chay-steel]{display:block!important;font-family:ChaySteel,Georgia,serif!important;font-weight:400!important;font-style:normal!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.09!important;transform:none!important;margin:.045em 0 .13em!important;padding:0!important;text-shadow:none!important;color:#eee!important;filter:drop-shadow(0 2px 0 #280000) drop-shadow(0 2px 1px #ef1313) drop-shadow(0 3px 5px #000)!important}
 @supports (background-clip:text){.hero-copy h1>strong[data-chay-steel]{background:linear-gradient(114deg,transparent 18%,#ffffff7a 22%,transparent 27%,transparent 65%,#ffffff69 69%,transparent 74%),linear-gradient(#fff 3%,#747780 17%,#e7e7e7 32%,#fff 43%,#73757e 47%,#3c3a41 53%,#b9bac1 68%,#fcfcff 74%,#3c3336 79%,#ab1417 94%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:.006em #f8ede4}}
@@ -288,16 +293,7 @@ main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
             UI profiles, custom visuals, stream branding, creator tools, and community systems.
           </p>
 
-          <div className="hero-actions">
-            <a
-              className="primary-button"
-              href="https://www.twitch.tv/chay_ce"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Watch Live
-            </a>
-          </div>
+          
         </div>
 
         <aside className="feature-panel" aria-label="Launch version panel">
@@ -332,15 +328,6 @@ main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
 main.site-shell .site-header>.brand-mark{display:none!important}
 main.site-shell .site-header>.main-nav{grid-column:1/-1!important;justify-self:center!important;justify-content:center!important;flex-wrap:wrap;max-width:100%;min-width:0}
 main.site-shell .feature-panel .ce-preview-watch{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:fit-content!important;max-width:100%;min-width:min(170px,100%);margin:22px auto 0!important;position:static!important;grid-column:1/-1}
-main.site-shell .hero-copy h1>:is(span,em,strong[data-chay-steel]){
- color:#080808!important;-webkit-text-fill-color:#080808!important;
- -webkit-text-stroke:clamp(1px,.024em,3px) #fff!important;
- paint-order:stroke fill;background:none!important;text-shadow:none!important;
- filter:drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 0 #999) drop-shadow(0 3px 4px #000)!important}
-@supports (background-clip:text){
-main.site-shell .hero-copy h1>:is(span,em,strong[data-chay-steel]){
- background:linear-gradient(178deg,#fff 0%,#aaa 9%,#202020 23%,#050505 46%,#484848 49%,#141414 53%,#020202 74%,#888 94%,white 100%)!important;
- background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;paint-order:normal}}
 main.site-shell .hero-copy>.eyebrow{color:#fff!important;text-shadow:0 1px 3px #000,0 0 5px #000!important}
 `}</style></aside>
       </section>
