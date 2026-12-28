@@ -32,16 +32,35 @@ export default function ChayStats(){
     c.translate(x,y);c.rotate(.15*Math.sin(f))
     c.scale(Math.min(170,w*.1),h*.42)
     const glow=c.createRadialGradient(0,0,0,0,0,1)
-    glow.addColorStop(0,'rgba(210,19,3,'+(.105+.055*Math.sin(f))+')')
+    glow.addColorStop(0,'rgba(210,19,3,'+(.20+.08*Math.sin(f))+')')
     glow.addColorStop(1,'rgba(130,0,0,0)')
     c.fillStyle=glow;c.fillRect(-1,-1,2,2);c.restore()
+   }
+   for(let k=0;k<2;k++){
+    c.save()
+    if(k){c.translate(w,0);c.scale(-1,1)}
+    const width=Math.min(115,w*.095)
+    for(let j=0;j<3;j++){
+     const g=c.createLinearGradient(0,0,width*1.45,0)
+     g.addColorStop(0,'rgba(255,55,6,.32)')
+     g.addColorStop(.5,'rgba(210,12,0,.15)')
+     g.addColorStop(1,'rgba(190,0,0,0)')
+     c.fillStyle=g;c.beginPath();c.moveTo(0,h)
+     for(let y=h;y>=-6;y-=5){
+      const f=time*(2+j*.42)+y*.021+k*6+j*3
+      const x=width*(.64+.31*Math.sin(f)+.18*Math.sin(f*2.3)+.15*Math.sin(y*.053+time*3))*(1-j*.26)
+      c.lineTo(x,y)
+     }
+     c.lineTo(0,0);c.closePath();c.fill()
+    }
+    c.restore()
    }
    for(const p of sparks.slice(0,Math.min(145,Math.ceil(w*h/10000)+22))){
     const u=(p.y+time*p.speed/(h+70))%1
     const x=p.x*w+Math.sin(time*1.3+p.phase)*16+Math.cos(time*.55+p.phase)*21
     const y=h+35-u*(h+70)
     const power=(.64+.29*Math.sin(time*3+p.phase))*Math.min(1,8*u,8*(1-u))*(p.x>.22&&p.x<.78?.49:1)
-    const r=p.size
+    const r=p.size*1.35
     c.globalAlpha=power
     const halo=c.createRadialGradient(x,y,0,x,y,r*5)
     halo.addColorStop(0,'#ff3000aa');halo.addColorStop(1,'#ff180000')
@@ -50,16 +69,30 @@ export default function ChayStats(){
    }
    c.globalAlpha=1
   }
+  let override:boolean|null=null
+  try{const value=localStorage.getItem('ce-fire-choice');if(value!==null)override=value==='on'}catch{}
+  const enabled=()=>override??(!motion.matches)
+  const report=()=>document.querySelector<HTMLIFrameElement>('#chay-stats-frame')?.contentWindow?.postMessage({fire:enabled()},location.origin)
+  const receive=(e:MessageEvent)=>{
+   if(e.origin!==location.origin||e.source!==document.querySelector<HTMLIFrameElement>('#chay-stats-frame')?.contentWindow)return
+   if(e.data==='ce-toggle-fire'){
+    override=!enabled()
+    try{localStorage.setItem('ce-fire-choice',override?'on':'off')}catch{}
+    sync()
+   }else if(e.data==='ce-fire-state')report()
+  }
+  window.addEventListener('message',receive)
   const sync=()=>{
+   report()
    cancelAnimationFrame(id)
-   if(motion.matches||document.hidden){canvas.remove();return}
+   if(!enabled()||document.hidden){canvas.remove();return}
    document.body.appendChild(canvas);resize();id=requestAnimationFrame(draw)
   }
   window.addEventListener('resize',resize)
   motion.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
   sync()
-  return ()=>{cancelAnimationFrame(id);canvas.remove();window.removeEventListener('resize',resize);motion.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
+  return ()=>{window.removeEventListener("message",receive);cancelAnimationFrame(id);canvas.remove();window.removeEventListener('resize',resize);motion.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
  },[])
 
  useEffect(()=>{

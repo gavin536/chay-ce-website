@@ -46,7 +46,8 @@ export async function onRequestPost({request,env}){
  return reply(await visits(env.CHAY_STATS,true))
 }
 export async function onRequestGet({request,env,waitUntil}){
- const cache=caches.default,key=new URL('/api/chay-stats?cache=downloads-v1',request.url).href
+ const db=env.CHAY_STATS
+ const cache=caches.default,key=new URL('/api/chay-stats?cache=downloads-v4',request.url).href
  const saved=await cache.match(key)
  const traffic=visits(env.CHAY_STATS,false).catch(()=>({}))
  let downloads
@@ -54,7 +55,18 @@ export async function onRequestGet({request,env,waitUntil}){
  else{
   const [counts,bot]=await Promise.all([addons(env),installers().catch(()=>null)])
   downloads={counts,bot,asOf:Date.now()}
-  waitUntil(cache.put(key,Response.json(downloads,{headers:{'Cache-Control':'public,max-age=1800'}})))
+  waitUntil(cache.put(key,Response.json(downloads,{headers:{'Cache-Control':'public,max-age='+(bot===null?90:1800)+''}})))
+ }
+ if(db){
+  try{
+   await db.prepare("CREATE TABLE IF NOT EXISTS ce_bot_cache(id INTEGER PRIMARY KEY,n INTEGER,stamp INTEGER)").run()
+   if(Number.isSafeInteger(downloads.bot)){
+    await db.prepare("INSERT INTO ce_bot_cache VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET n=excluded.n,stamp=excluded.stamp WHERE excluded.stamp>stamp").bind(downloads.bot,downloads.asOf).run()
+   }else{
+    const prior=await db.prepare("SELECT n,stamp FROM ce_bot_cache WHERE id=1").first()
+    if(prior)downloads={...downloads,bot:prior.n,botSaved:prior.stamp}
+   }
+  }catch{}
  }
  return reply({...downloads,...await traffic})
 }
