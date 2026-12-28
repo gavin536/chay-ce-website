@@ -266,16 +266,26 @@ export default async function Home() {
             <span>Welcome to the</span>
             <strong data-chay-steel="true">Chay_CE</strong>
             <em>Ecosystem</em>
-          </h1><style>{`@font-face{font-family:ChaySteel;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkVVQ8kAAAEoAAAAYGNtYXABVwGGAAABpAAAAFxnbHlmL8t2XQAAAhAAAAFkaGVhZDAk9NYAAACsAAAANmhoZWEFigGAAAAA5AAAACRobXR4DLsATAAAAYgAAAAcbG9jYQEPAW8AAAIAAAAAEG1heHAACgAZAAABCAAAACBuYW1lijh6EgAAA3QAAADqcG9zdALUAM8AAARgAAAAMgABAAAAAQAAF4o5C18PPPUAAwPoAAAAAOdYWOAAAAAA51hY4AAA/xsCXQMbAAAAAwACAAAAAAAAAAEAAAMq/xAAAAJzAAD/9QJdAAEAAAAAAAAAAAAAAAAAAAAHAAEAAAAHABcAAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwHSAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEMAeQMq/xAAAAMqAPAAAAAAAAAAAAAAAAAAAAAgAAACAAAAAnMAFAGmAAwBiAAOAYgAAAFwABoCIgAEAAAAAgAAAAMAAAAUAAMAAQAAABQABABIAAAADgAIAAIABgBDAEUAXwBhAGgAef//AAAAQwBFAF8AYQBoAHn///++/8H/pv+i/5r/iwABAAAAAAAAAAAAAAAAAAAAAAAAAB4APQBlAIAAjACyAAEAFP+4Al0DGwAMAAABByciAxIFByQDEjc2Al2PDeVLFAGrwv7XUW6j3wMb00L+3v76OHJjAUcBWisFAAEADP+dAZgC1AAQAAATNxUzFxEXBzcRJyMRFyM3EQySmEgalRIhViSuIQJedv5o/q4Ua3EBSDD+oigoAigAAgAO//cBeQHaABAAFgAAEzMXERcjJwcnNTc3NScjBzcXBwcVFzcn4EsnhgmRSz6eIFZTLJ1jFSBYAdpv/sItLDVSeEkmKDE+ZMInIEQfHQABAAD/GwGTAdgADAAAETMHFzcnMwcDBzc3A7AdRE8diiG1mFMjdAHYHt/dIC398ICVcAGKAAABABoAAAFKAD8AAwAAMzczFxo4wDg/PwABAAT/sQINAuoAFQAAEyE3BycjFSEHJyMVFzcHJgU3NSc3NQUBhoJeC+QBDGcCo9N3SXr+wjtAQALAKrc10msZ4wxH61gJSvYiNtQAAAAKAH4AAQAAAAAAAQAKAAAAAQAAAAAAAgAHAAoAAQAAAAAAAwAKABEAAQAAAAAABAAKAAAAAQAAAAAABgAJABsAAwABBAkAAQAUACQAAwABBAkAAgAOADgAAwABBAkAAwAUAEYAAwABBAkABAAUACQAAwABBAkABgASAFpDaGF5IFN0ZWVsUmVndWxhckNoYXlTdGVlbDFDaGF5U3RlZWwAQwBoAGEAeQAgAFMAdABlAGUAbABSAGUAZwB1AGwAYQByAEMAaABhAHkAUwB0AGUAZQBsADEAQwBoAGEAeQBTAHQAZQBlAGwAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAmAEsARABcAQIAKAFfAAA=) format("truetype");font-display:swap}
+          </h1><style>{`
+main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
+ zoom:.9;
+ filter:drop-shadow(0 1px 0 #ae0000) drop-shadow(0 3px 4px #000)!important;
+}
+@supports (background-clip:text){
+ main.site-shell .hero-copy h1>:is(strong[data-chay-steel],em){
+ background-image:linear-gradient(178deg,#fff 1%,#aaa 12%,#390408 26%,#97000b 39%,#ff3838 47%,#560004 51%,#100307 66%,#bb0011 82%,#ff6159 91%,white 100%)!important;
+ background-clip:text!important;-webkit-background-clip:text!important;
+ }
+}
+`}</style><style>{`@font-face{font-family:ChaySteel;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkVVQ8kAAAEoAAAAYGNtYXABVwGGAAABpAAAAFxnbHlmL8t2XQAAAhAAAAFkaGVhZDAk9NYAAACsAAAANmhoZWEFigGAAAAA5AAAACRobXR4DLsATAAAAYgAAAAcbG9jYQEPAW8AAAIAAAAAEG1heHAACgAZAAABCAAAACBuYW1lijh6EgAAA3QAAADqcG9zdALUAM8AAARgAAAAMgABAAAAAQAAF4o5C18PPPUAAwPoAAAAAOdYWOAAAAAA51hY4AAA/xsCXQMbAAAAAwACAAAAAAAAAAEAAAMq/xAAAAJzAAD/9QJdAAEAAAAAAAAAAAAAAAAAAAAHAAEAAAAHABcAAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwHSAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEMAeQMq/xAAAAMqAPAAAAAAAAAAAAAAAAAAAAAgAAACAAAAAnMAFAGmAAwBiAAOAYgAAAFwABoCIgAEAAAAAgAAAAMAAAAUAAMAAQAAABQABABIAAAADgAIAAIABgBDAEUAXwBhAGgAef//AAAAQwBFAF8AYQBoAHn///++/8H/pv+i/5r/iwABAAAAAAAAAAAAAAAAAAAAAAAAAB4APQBlAIAAjACyAAEAFP+4Al0DGwAMAAABByciAxIFByQDEjc2Al2PDeVLFAGrwv7XUW6j3wMb00L+3v76OHJjAUcBWisFAAEADP+dAZgC1AAQAAATNxUzFxEXBzcRJyMRFyM3EQySmEgalRIhViSuIQJedv5o/q4Ua3EBSDD+oigoAigAAgAO//cBeQHaABAAFgAAEzMXERcjJwcnNTc3NScjBzcXBwcVFzcn4EsnhgmRSz6eIFZTLJ1jFSBYAdpv/sItLDVSeEkmKDE+ZMInIEQfHQABAAD/GwGTAdgADAAAETMHFzcnMwcDBzc3A7AdRE8diiG1mFMjdAHYHt/dIC398ICVcAGKAAABABoAAAFKAD8AAwAAMzczFxo4wDg/PwABAAT/sQINAuoAFQAAEyE3BycjFSEHJyMVFzcHJgU3NSc3NQUBhoJeC+QBDGcCo9N3SXr+wjtAQALAKrc10msZ4wxH61gJSvYiNtQAAAAKAH4AAQAAAAAAAQAKAAAAAQAAAAAAAgAHAAoAAQAAAAAAAwAKABEAAQAAAAAABAAKAAAAAQAAAAAABgAJABsAAwABBAkAAQAUACQAAwABBAkAAgAOADgAAwABBAkAAwAUAEYAAwABBAkABAAUACQAAwABBAkABgASAFpDaGF5IFN0ZWVsUmVndWxhckNoYXlTdGVlbDFDaGF5U3RlZWwAQwBoAGEAeQAgAFMAdABlAGUAbABSAGUAZwB1AGwAYQByAEMAaABhAHkAUwB0AGUAZQBsADEAQwBoAGEAeQBTAHQAZQBlAGwAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAmAEsARABcAQIAKAFfAAA=) format("truetype");font-display:swap}
 .hero-copy h1>strong[data-chay-steel]{display:block!important;font-family:ChaySteel,Georgia,serif!important;font-weight:400!important;font-style:normal!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.09!important;transform:none!important;margin:.045em 0 .13em!important;padding:0!important;text-shadow:none!important;color:#eee!important;filter:drop-shadow(0 2px 0 #280000) drop-shadow(0 2px 1px #ef1313) drop-shadow(0 3px 5px #000)!important}
 @supports (background-clip:text){.hero-copy h1>strong[data-chay-steel]{background:linear-gradient(114deg,transparent 18%,#ffffff7a 22%,transparent 27%,transparent 65%,#ffffff69 69%,transparent 74%),linear-gradient(#fff 3%,#747780 17%,#e7e7e7 32%,#fff 43%,#73757e 47%,#3c3a41 53%,#b9bac1 68%,#fcfcff 74%,#3c3336 79%,#ab1417 94%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:.006em #f8ede4}}
 @supports (font-size:1cqi){.hero-copy h1:has(>strong[data-chay-steel]){container-type:inline-size}.hero-copy h1>strong[data-chay-steel]{font-size:min(28cqi,190px)!important}}
 `}</style>
 
           <p className="hero-subtitle">
-            Cinematic UI. Clean visuals. Maximum immersion. Premium World of Warcraft
-            UI profiles, custom visuals, stream branding, creator tools, and community
-            systems built for performance.
+            Premium World of Warcraft
+            UI profiles, custom visuals, stream branding, creator tools, and community systems.
           </p>
 
           <div className="hero-actions">
@@ -291,7 +301,7 @@ export default async function Home() {
         </div>
 
         <aside className="feature-panel" aria-label="Launch version panel">
-          <p className="panel-kicker">Launch Version</p>
+          <p className="panel-kicker">CHAY_CE // V2.0.0</p>
 
           <div className="video-frame">
             <video
