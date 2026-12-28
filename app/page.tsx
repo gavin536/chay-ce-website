@@ -382,28 +382,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="support-section" aria-label="CHAY_CE media instructions">
-        <div>
-          <p className="section-kicker">How To</p>
-          <h2>Use CHAY_CE textures.</h2>
-          <p>
-            Request ChayMedia through the community feedback form below. Once you
-            receive the addon, extract it into your World of Warcraft AddOns folder,
-            reload the game, then select the CHAY_CE Bushido textures from ElvUI,
-            Details, nameplates, cast bars, or any LibSharedMedia-compatible texture
-            dropdown.
-          </p>
-        </div>
-
-        <div className="support-actions">
-          <a className="primary-button" href="#feedback-title">
-            Request ChayMedia via Discord
-          </a>
-          <span className="secondary-button" aria-disabled="true">
-            Reload WoW After Install
-          </span>
-        </div>
-      </section>
+      
 
       <section className="support-section">
         <div>
