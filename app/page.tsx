@@ -1,3 +1,4 @@
+import ChayStats from "./ChayStats"
 import ChayPreview from "next/image";
 import type { Metadata } from "next";
 import { CommunityFeedbackForm } from "./components/CommunityFeedbackForm";
@@ -318,7 +319,8 @@ export default async function Home() {
 
       <CharacterProfileSection data={characterProfile} />
 
-      <section id="downloads" className="downloads-section">
+      <ChayStats />
+        <section id="downloads" className="downloads-section">
         <p className="section-kicker">Downloads</p>
         <h2>Pick Your Download.</h2>
         <p className="section-intro">
