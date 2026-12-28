@@ -267,21 +267,24 @@ export default async function Home() {
             <strong data-chay-steel="true">Chay_CE</strong>
             <em>Ecosystem</em>
           </h1><style>{`
-/* Chay silver hero */
-main.site-shell .hero-copy h1 {container-type:inline-size}
-main.site-shell .hero-copy h1>:is(span,em){
- font-style:normal;font-weight:800;line-height:1.08;color:#fff;text-shadow:0 2px 5px #000}
-main.site-shell .hero-copy h1>span{font-size:clamp(16px,4.4cqi,36px);letter-spacing:.16em}
-main.site-shell .hero-copy h1>em{font-size:min(12cqi,92px);letter-spacing:.035em}
+/* Chay crest */
+main.site-shell .hero-copy>.eyebrow,main.site-shell .hero-copy h1>span{display:none!important}
+main.site-shell .hero-copy h1{container-type:inline-size;margin:0 0 26px}
 main.site-shell .hero-copy h1>strong[data-chay-steel]{
- font-size:min(25cqi,171px)!important;color:#eee!important;
- margin:.06em 0 .14em!important;
- filter:drop-shadow(0 2px 0 #bd0912) drop-shadow(0 4px 4px #000)!important}
+ font-size:min(25cqi,172px)!important;color:#fff!important;margin:0 0 .11em!important;
+ filter:drop-shadow(0 2px 0 #c00) drop-shadow(0 4px 2px #120000) drop-shadow(0 0 12px #bd000052)!important}
 @supports (background-clip:text){
  main.site-shell .hero-copy h1>strong[data-chay-steel]{
- background:linear-gradient(175deg,#fff 15%,#b3b6bf 33%,#fff 47%,#858995 50%,#e3e5eb 68%,#fff 77%,#b32a33 96%)!important;
+ background:linear-gradient(174deg,#fff 12%,#979ba5 30%,#fff 46%,#696c78 49%,#e7e9ef 66%,#fff 74%,#a31621 94%)!important;
  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
  -webkit-text-stroke:.005em #fff}}
+main.site-shell .hero-copy h1>em{
+ display:flex;align-items:center;gap:.8em;width:min(85cqi,585px);font:700 min(4.1cqi,29px)/1.3 Arial,sans-serif;
+ color:#fff;letter-spacing:.31em;text-shadow:0 2px 5px black}
+main.site-shell .hero-copy h1>em:before,main.site-shell .hero-copy h1>em:after{
+ content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#f11424 85%,#ff9393);box-shadow:0 0 9px #ed001438}
+main.site-shell .hero-copy h1>em:after{transform:rotate(180deg);margin-left:-.31em}
+main.site-shell .hero-copy>.hero-subtitle{max-width:585px;font-size:clamp(17px,1.4vw,21px);line-height:1.55;text-shadow:0 2px 4px black,0 0 10px black}
 `}</style><style>{`@font-face{font-family:ChaySteel;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkVVQ8kAAAEoAAAAYGNtYXABVwGGAAABpAAAAFxnbHlmL8t2XQAAAhAAAAFkaGVhZDAk9NYAAACsAAAANmhoZWEFigGAAAAA5AAAACRobXR4DLsATAAAAYgAAAAcbG9jYQEPAW8AAAIAAAAAEG1heHAACgAZAAABCAAAACBuYW1lijh6EgAAA3QAAADqcG9zdALUAM8AAARgAAAAMgABAAAAAQAAF4o5C18PPPUAAwPoAAAAAOdYWOAAAAAA51hY4AAA/xsCXQMbAAAAAwACAAAAAAAAAAEAAAMq/xAAAAJzAAD/9QJdAAEAAAAAAAAAAAAAAAAAAAAHAAEAAAAHABcAAgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwHSAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAEMAeQMq/xAAAAMqAPAAAAAAAAAAAAAAAAAAAAAgAAACAAAAAnMAFAGmAAwBiAAOAYgAAAFwABoCIgAEAAAAAgAAAAMAAAAUAAMAAQAAABQABABIAAAADgAIAAIABgBDAEUAXwBhAGgAef//AAAAQwBFAF8AYQBoAHn///++/8H/pv+i/5r/iwABAAAAAAAAAAAAAAAAAAAAAAAAAB4APQBlAIAAjACyAAEAFP+4Al0DGwAMAAABByciAxIFByQDEjc2Al2PDeVLFAGrwv7XUW6j3wMb00L+3v76OHJjAUcBWisFAAEADP+dAZgC1AAQAAATNxUzFxEXBzcRJyMRFyM3EQySmEgalRIhViSuIQJedv5o/q4Ua3EBSDD+oigoAigAAgAO//cBeQHaABAAFgAAEzMXERcjJwcnNTc3NScjBzcXBwcVFzcn4EsnhgmRSz6eIFZTLJ1jFSBYAdpv/sItLDVSeEkmKDE+ZMInIEQfHQABAAD/GwGTAdgADAAAETMHFzcnMwcDBzc3A7AdRE8diiG1mFMjdAHYHt/dIC398ICVcAGKAAABABoAAAFKAD8AAwAAMzczFxo4wDg/PwABAAT/sQINAuoAFQAAEyE3BycjFSEHJyMVFzcHJgU3NSc3NQUBhoJeC+QBDGcCo9N3SXr+wjtAQALAKrc10msZ4wxH61gJSvYiNtQAAAAKAH4AAQAAAAAAAQAKAAAAAQAAAAAAAgAHAAoAAQAAAAAAAwAKABEAAQAAAAAABAAKAAAAAQAAAAAABgAJABsAAwABBAkAAQAUACQAAwABBAkAAgAOADgAAwABBAkAAwAUAEYAAwABBAkABAAUACQAAwABBAkABgASAFpDaGF5IFN0ZWVsUmVndWxhckNoYXlTdGVlbDFDaGF5U3RlZWwAQwBoAGEAeQAgAFMAdABlAGUAbABSAGUAZwB1AGwAYQByAEMAaABhAHkAUwB0AGUAZQBsADEAQwBoAGEAeQBTAHQAZQBlAGwAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAmAEsARABcAQIAKAFfAAA=) format("truetype");font-display:swap}
 .hero-copy h1>strong[data-chay-steel]{display:block!important;font-family:ChaySteel,Georgia,serif!important;font-weight:400!important;font-style:normal!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.09!important;transform:none!important;margin:.045em 0 .13em!important;padding:0!important;text-shadow:none!important;color:#eee!important;filter:drop-shadow(0 2px 0 #280000) drop-shadow(0 2px 1px #ef1313) drop-shadow(0 3px 5px #000)!important}
 @supports (background-clip:text){.hero-copy h1>strong[data-chay-steel]{background:linear-gradient(114deg,transparent 18%,#ffffff7a 22%,transparent 27%,transparent 65%,#ffffff69 69%,transparent 74%),linear-gradient(#fff 3%,#747780 17%,#e7e7e7 32%,#fff 43%,#73757e 47%,#3c3a41 53%,#b9bac1 68%,#fcfcff 74%,#3c3336 79%,#ab1417 94%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:.006em #f8ede4}}
