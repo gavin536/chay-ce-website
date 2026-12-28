@@ -15,10 +15,10 @@ export default function ChayStats(){
    canvas.width=Math.min(w,1600);canvas.height=Math.round(h*canvas.width/Math.max(w,1))
    c.setTransform(canvas.width/Math.max(1,w),0,0,canvas.height/Math.max(1,h),0,0)
   }
-  const sparks=Array.from({length:36},(_,i)=>({
+  const sparks=Array.from({length:108},(_,i)=>({
    x:Math.random(),offset:Math.random(),speed:55+Math.random()*95,
    phase:Math.random()*6.28,life:2.1+Math.random()*3.6,
-   radius:.52+Math.random()*.67,group:i>=18
+   radius:.52+Math.random()*.67,group:i>=54
   }))
   const draw=(ms:number)=>{
    id=requestAnimationFrame(draw)
