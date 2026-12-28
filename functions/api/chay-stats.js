@@ -34,9 +34,9 @@ async function addons(env){
 }
 async function visits(db,write){
  if(!db)return {}
- await db.prepare("CREATE TABLE IF NOT EXISTS chay_visits (id INTEGER PRIMARY KEY, hits INTEGER NOT NULL, since TEXT NOT NULL)").run()
- if(write)await db.prepare("INSERT INTO chay_visits(id,hits,since) VALUES(1,1,date('now')) ON CONFLICT(id) DO UPDATE SET hits=hits+1").run()
- return await db.prepare('SELECT hits AS visits,since FROM chay_visits WHERE id=1').first()||{visits:0}
+ await db.prepare("CREATE TABLE IF NOT EXISTS ce_daily(day TEXT PRIMARY KEY,hits INTEGER NOT NULL)").run()
+ if(write)await db.prepare("INSERT INTO ce_daily(day,hits) VALUES(date('now'),1) ON CONFLICT(day) DO UPDATE SET hits=hits+1").run()
+ return await db.prepare("SELECT COALESCE(SUM(hits),0) AS visits,(SELECT min(day) FROM ce_daily) AS firstDay,date('now') AS today FROM ce_daily WHERE day BETWEEN date('now','-29 days') AND date('now')").first()
 }
 const reply=(o,status=200)=>Response.json(o,{status,headers:{'Cache-Control':'no-store'}})
 export async function onRequestPost({request,env}){

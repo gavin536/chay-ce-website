@@ -3,6 +3,66 @@ import { useEffect } from "react"
 
 export default function ChayStats(){
  useEffect(()=>{
+  const canvas=document.createElement('canvas')
+  const c=canvas.getContext('2d')
+  if(!c)return
+  canvas.id='ce-living-fire'
+  canvas.setAttribute('aria-hidden','true')
+  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;mix-blend-mode:screen;display:block'
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let id=0,last=-100,w=0,h=0
+  const resize=()=>{
+   w=innerWidth;h=innerHeight
+   canvas.width=Math.min(w,1600);canvas.height=Math.round(h*canvas.width/Math.max(w,1))
+   c.setTransform(canvas.width/Math.max(1,w),0,0,canvas.height/Math.max(1,h),0,0)
+  }
+  const sparks=Array.from({length:145},()=>({x:Math.random(),y:Math.random(),speed:32+Math.random()*58,size:.7+Math.random()*1.4,phase:Math.random()*6.28}))
+  const draw=(ms:number)=>{
+   id=requestAnimationFrame(draw)
+   if(ms-last<32)return
+   last=ms
+   const time=ms/1000
+   c.clearRect(0,0,w,h)
+   for(let i=0;i<14;i++){
+    const side=i%2===0?1:-1
+    const f=time*(.8+i*.036)+i*4.3
+    const x=(side===1?0:w)+side*w*(.015+.021*(i%7)+.025*Math.sin(f))
+    const y=h*(1.12-((time*.095+i*.381)%1.45))
+    c.save()
+    c.translate(x,y);c.rotate(.15*Math.sin(f))
+    c.scale(Math.min(170,w*.1),h*.42)
+    const glow=c.createRadialGradient(0,0,0,0,0,1)
+    glow.addColorStop(0,'rgba(210,19,3,'+(.105+.055*Math.sin(f))+')')
+    glow.addColorStop(1,'rgba(130,0,0,0)')
+    c.fillStyle=glow;c.fillRect(-1,-1,2,2);c.restore()
+   }
+   for(const p of sparks.slice(0,Math.min(145,Math.ceil(w*h/10000)+22))){
+    const u=(p.y+time*p.speed/(h+70))%1
+    const x=p.x*w+Math.sin(time*1.3+p.phase)*16+Math.cos(time*.55+p.phase)*21
+    const y=h+35-u*(h+70)
+    const power=(.64+.29*Math.sin(time*3+p.phase))*Math.min(1,8*u,8*(1-u))*(p.x>.22&&p.x<.78?.49:1)
+    const r=p.size
+    c.globalAlpha=power
+    const halo=c.createRadialGradient(x,y,0,x,y,r*5)
+    halo.addColorStop(0,'#ff3000aa');halo.addColorStop(1,'#ff180000')
+    c.fillStyle=halo;c.fillRect(x-5*r,y-5*r,10*r,10*r)
+    c.fillStyle='#ff6937';c.beginPath();c.ellipse(x,y,r*.65,r*1.65,.35*Math.sin(time+p.phase),0,Math.PI*2);c.fill()
+   }
+   c.globalAlpha=1
+  }
+  const sync=()=>{
+   cancelAnimationFrame(id)
+   if(motion.matches||document.hidden){canvas.remove();return}
+   document.body.appendChild(canvas);resize();id=requestAnimationFrame(draw)
+  }
+  window.addEventListener('resize',resize)
+  motion.addEventListener('change',sync)
+  document.addEventListener('visibilitychange',sync)
+  sync()
+  return ()=>{cancelAnimationFrame(id);canvas.remove();window.removeEventListener('resize',resize);motion.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
+ },[])
+
+ useEffect(()=>{
   if(!['chay-ce.com','www.chay-ce.com'].includes(location.hostname)||navigator.webdriver)return
   const key='chay-last-visit-v1'
   let last=0,busy=false
