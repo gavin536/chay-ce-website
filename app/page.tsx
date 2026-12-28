@@ -319,7 +319,19 @@ export default async function Home() {
 
       <CharacterProfileSection data={characterProfile} />
 
-      <ChayStats />
+      <div aria-hidden="true" className="ce-fire-veil"><i/><i/><i/></div><div aria-hidden="true" className="ce-fire-dust"><b/><b/></div>
+<style>{`
+.ce-fire-veil{position:fixed;inset:0;overflow:hidden;pointer-events:none;user-select:none;mix-blend-mode:screen;z-index:1;opacity:.17;mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.22) 32%,rgba(0,0,0,.22) 68%,#000)}
+.ce-fire-veil i{position:absolute;inset:-10% -8% -5%;transform-origin:bottom;animation:ce-breathe 10s ease-in-out infinite alternate;
+background:radial-gradient(ellipse 22% 72% at 8% 98%,#da1905,transparent 80%),radial-gradient(ellipse 17% 60% at 92% 94%,#bd0900,transparent 85%),radial-gradient(ellipse 80% 26% at 50% 106%,#c00,transparent)}
+.ce-fire-veil i:nth-child(2){animation:ce-wisp 7s ease-in-out -4s infinite alternate;background:radial-gradient(ellipse 5% 42% at 11% 84%,#d82906,transparent),radial-gradient(ellipse 8% 58% at 89% 78%,#ac0800,transparent),radial-gradient(ellipse 8% 36% at 19% 99%,#bf1700,transparent)}
+.ce-fire-veil i:nth-child(3){animation:ce-wisp 11s ease-in-out -2s infinite alternate-reverse;background:radial-gradient(ellipse 10% 45% at 7% 42%,#850008,transparent),radial-gradient(ellipse 12% 52% at 96% 31%,#880500,transparent),radial-gradient(ellipse 6% 46% at 82% 98%,#c81000,transparent)}
+@keyframes ce-breathe{from{transform:scaleY(.74);opacity:.56}to{transform:scaleY(1.16);opacity:.98}}
+@keyframes ce-wisp{0%{transform:skewX(-5deg) scaleY(.76);opacity:.24}48%{transform:skewX(2deg) scaleY(1);opacity:.88}100%{transform:skewX(-2deg) scaleY(1.28);opacity:.38}}
+.ce-fire-dust{position:fixed;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;z-index:1}.ce-fire-dust b{position:absolute;inset:-320px -40px 0;background:radial-gradient(ellipse 1.7px 3px at 22% 36%,#ff431f77,transparent),radial-gradient(ellipse 2px 2.6px at 76% 79%,#ff29084f,transparent),radial-gradient(ellipse 1.4px 2.5px at 55% 8%,#ff552559,transparent);background-size:341px 320px;animation:ce-rise 14s linear infinite}.ce-fire-dust b+b{background-size:457px 320px;animation-duration:21s;animation-delay:-9s;opacity:.6}@keyframes ce-rise{0%{transform:translateY(320px)}50%{transform:translate(17px,160px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ce-fire-dust{display:none}.ce-fire-veil{display:none}.ce-fire-veil i{animation:none}}
+`}</style>
+<ChayStats />
         <section id="downloads" className="downloads-section">
         <p className="section-kicker">Downloads</p>
         <h2>Pick Your Download.</h2>
