@@ -15,10 +15,10 @@ export default function ChayStats(){
    canvas.width=Math.min(w,1600);canvas.height=Math.round(h*canvas.width/Math.max(w,1))
    c.setTransform(canvas.width/Math.max(1,w),0,0,canvas.height/Math.max(1,h),0,0)
   }
-  const sparks=Array.from({length:108},(_,i)=>({
+  const sparks=Array.from({length:180},(_,i)=>({
    x:Math.random(),offset:Math.random(),speed:55+Math.random()*95,
    phase:Math.random()*6.28,life:2.1+Math.random()*3.6,
-   radius:.52+Math.random()*.67,group:i>=54
+   radius:.52+Math.random()*.67,group:i>=96
   }))
   const draw=(ms:number)=>{
    id=requestAnimationFrame(draw)
@@ -92,7 +92,7 @@ export default function ChayStats(){
   return ()=>{watch.disconnect();frame.removeEventListener('load',ready)}
  },[])
  return <><style>{`html:has(.site-shell),body:has(.site-shell){background:#030001!important}
-body:has(.site-shell)::before{content:""!important;display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background:linear-gradient(#0008,#0008),url("/images/new-dragon.webp") center top/cover no-repeat!important;pointer-events:none!important;z-index:0!important;opacity:1!important;filter:none!important;transform:none!important}
+body:has(.site-shell)::before{content:""!important;display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background:linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.58)),url("/images/new-dragon.webp") center top/cover no-repeat!important;pointer-events:none!important;z-index:0!important;opacity:1!important;filter:none!important;transform:none!important}
 body:has(.site-shell)::after{display:none!important}
 main.site-shell{position:relative;z-index:1;background:transparent!important;text-shadow:0 1px 3px #000,0 2px 6px #000}
 main.site-shell :is(section,article,aside,footer,form,.feature-panel,.character-profile-shell,.character-dashboard,.character-identity-panel,.character-stats-grid,.profile-stat,.recent-key-panel,.recent-key-content,.recent-activity-panel,.activity-row,.activity-list,.download-grid,.download-card,.card-image-wrap,.card-description,.card-label,.ca-wrap,.ca-gallery,.video-frame,.feedback-form,.site-footer,.character-tags span,details,summary,#chay-stats-frame),main.site-shell::before,main.site-shell::after,main.site-shell :is(section,article,aside,form,footer,.download-card,.profile-stat,.activity-row,.character-identity-panel,.recent-key-panel,.recent-activity-panel,.card-image-wrap,.ca-wrap,.feature-panel)::before,main.site-shell :is(section,article,aside,form,footer,.download-card,.profile-stat,.activity-row,.character-identity-panel,.recent-key-panel,.recent-activity-panel,.card-image-wrap,.ca-wrap,.feature-panel)::after{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
