@@ -15,10 +15,10 @@ export default function ChayStats(){
    canvas.width=Math.min(w,1600);canvas.height=Math.round(h*canvas.width/Math.max(w,1))
    c.setTransform(canvas.width/Math.max(1,w),0,0,canvas.height/Math.max(1,h),0,0)
   }
-  const sparks=Array.from({length:180},(_,i)=>({
+  const sparks=Array.from({length:1080},(_,i)=>({
    x:Math.random(),offset:Math.random(),speed:55+Math.random()*95,
    phase:Math.random()*6.28,life:2.1+Math.random()*3.6,
-   radius:.52+Math.random()*.67,group:i>=96
+   radius:.52+Math.random()*.67,group:i%360>=192
   }))
   const draw=(ms:number)=>{
    id=requestAnimationFrame(draw)
@@ -27,7 +27,15 @@ export default function ChayStats(){
    const t=ms/1000
    c.clearRect(0,0,w,h)
    const wind=Math.sin(t*.65)*18
+   const sparkEdgeWidth=w*.20
    for(let i=0;i<sparks.length;i++){
+    if(i===360){
+     c.save()
+     c.beginPath()
+     c.rect(0,0,sparkEdgeWidth,h)
+     c.rect(w-sparkEdgeWidth,0,sparkEdgeWidth,h)
+     c.clip()
+    }
     const p=sparks[i]
     if(w<680&&i%2)continue
     const cycle=p.group?t/9+.28-p.offset*.12:t/(p.life+2)+p.offset
@@ -37,6 +45,7 @@ export default function ChayStats(){
     const age=u*p.life,angle=p.phase+n*3.7
     const base=p.group?w*(.5+.28*Math.sin(n*4.7))+(p.x-.5)*w*.19:((p.x+n*.38197)%1)*w
     const x=base+wind+age*25*Math.sin(angle)+22*Math.sin(age*1.8+angle)
+    if(i>=360&&x>sparkEdgeWidth+16&&x<w-sparkEdgeWidth-16)continue
     const y=(p.group?h+10:h*(.32+.8*((p.offset+n*.61)%1)))-age*p.speed
     const vx=wind*.25+25*Math.sin(angle)+40*Math.cos(age*1.8+angle)
     const len=(i%4===0?.104:.038)*(.8+.4*Math.sin(t*4+angle))
@@ -47,7 +56,7 @@ export default function ChayStats(){
     c.shadowColor='#ff4700';c.shadowBlur=3
     c.beginPath();c.moveTo(x,y);c.lineTo(x-vx*len,y+p.speed*len);c.stroke()
    }
-   c.globalAlpha=1;c.shadowBlur=0
+   c.restore();c.globalAlpha=1;c.shadowBlur=0
   }
   document.body.appendChild(canvas)
   resize()
@@ -98,5 +107,5 @@ main.site-shell{position:relative;z-index:1;background:transparent!important;tex
 main.site-shell :is(section,article,aside,footer,form,.feature-panel,.character-profile-shell,.character-dashboard,.character-identity-panel,.character-stats-grid,.profile-stat,.recent-key-panel,.recent-key-content,.recent-activity-panel,.activity-row,.activity-list,.download-grid,.download-card,.card-image-wrap,.card-description,.card-label,.ca-wrap,.ca-gallery,.video-frame,.feedback-form,.site-footer,.character-tags span,details,summary,#chay-stats-frame),main.site-shell::before,main.site-shell::after,main.site-shell :is(section,article,aside,form,footer,.download-card,.profile-stat,.activity-row,.character-identity-panel,.recent-key-panel,.recent-activity-panel,.card-image-wrap,.ca-wrap,.feature-panel)::before,main.site-shell :is(section,article,aside,form,footer,.download-card,.profile-stat,.activity-row,.character-identity-panel,.recent-key-panel,.recent-activity-panel,.card-image-wrap,.ca-wrap,.feature-panel)::after{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 main.site-shell .scanline{display:none!important}
 main.site-shell :is(p,h2,h3,small,label,strong,li){text-shadow:0 1px 3px #000,0 0 6px #000,0 2px 8px #000!important}
-`}</style><iframe id="chay-stats-frame" title="Chay_CE downloads and website visits" src="/chay-stats.html?v=sparks3" style={{display:'block',width:'90%',maxWidth:1100,height:745,margin:'36px auto',border:0,position:'relative'}} /></>
+.site-header a[aria-label="CHAY_CE home" i]:has(img),.site-header a[href="#home"]:has(img[alt="CHAY_CE" i]){display:none!important}`}</style><iframe id="chay-stats-frame" title="Chay_CE downloads and website visits" src="/chay-stats.html?v=sparks3" style={{display:'block',width:'90%',maxWidth:1100,height:745,margin:'36px auto',border:0,position:'relative'}} /></>
 }
