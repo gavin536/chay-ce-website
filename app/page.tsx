@@ -255,14 +255,7 @@ export default async function Home() {
           </a>
         </nav>
 
-        <a
-          className="watch-button"
-          href="https://www.twitch.tv/chay_ce"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Watch Live
-        </a>
+        
       </header>
 
       <section id="home" className="hero-section">
@@ -318,7 +311,28 @@ export default async function Home() {
             ChayMedia, and EX WindTools. Built to grow later without
             turning your UI into clutter.
           </p>
-        </aside>
+        <a
+          className="primary-button ce-preview-watch"
+          href="https://www.twitch.tv/chay_ce"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Watch Live
+        </a><style>{`
+main.site-shell .site-header>.brand-mark{display:none!important}
+main.site-shell .site-header>.main-nav{grid-column:1/-1!important;justify-self:center!important;justify-content:center!important;flex-wrap:wrap;max-width:100%;min-width:0}
+main.site-shell .feature-panel .ce-preview-watch{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:fit-content!important;max-width:100%;min-width:min(170px,100%);margin:22px auto 0!important;position:static!important;grid-column:1/-1}
+main.site-shell .hero-copy h1>:is(span,em,strong[data-chay-steel]){
+ color:#080808!important;-webkit-text-fill-color:#080808!important;
+ -webkit-text-stroke:clamp(1px,.024em,3px) #fff!important;
+ paint-order:stroke fill;background:none!important;text-shadow:none!important;
+ filter:drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 0 #999) drop-shadow(0 3px 4px #000)!important}
+@supports (background-clip:text){
+main.site-shell .hero-copy h1>:is(span,em,strong[data-chay-steel]){
+ background:linear-gradient(178deg,#fff 0%,#aaa 9%,#202020 23%,#050505 46%,#484848 49%,#141414 53%,#020202 74%,#888 94%,white 100%)!important;
+ background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;paint-order:normal}}
+main.site-shell .hero-copy>.eyebrow{color:#fff!important;text-shadow:0 1px 3px #000,0 0 5px #000!important}
+`}</style></aside>
       </section>
 
       <CharacterProfileSection data={characterProfile} />
