@@ -3,6 +3,54 @@ import { useEffect } from "react"
 
 export default function ChayStats(){
  useEffect(()=>{
+  const style=document.createElement('style')
+  style.textContent=[
+   '[data-chay-glass]{text-shadow:0 1px 3px #000,0 0 6px #000b}',
+   '[data-chay-glass="section"]{background-color:rgba(5,2,4,.16)!important}',
+   '[data-chay-glass="panel"]{background-color:rgba(7,3,5,.49)!important}',
+   '[data-chay-glass="inner"]{background-color:rgba(4,2,4,.29)!important}',
+   '[data-chay-glass][data-chay-gradient]{background-image:linear-gradient(125deg,rgba(116,11,19,.11),transparent 62%)!important}',
+   '@media(prefers-contrast:more){[data-chay-glass]{background-color:rgba(4,2,4,.88)!important}}'
+  ].join(' ')
+  document.head.appendChild(style)
+  const changed=new Set<HTMLElement>()
+  function applyGlass(){
+   for(const box of Array.from(document.querySelectorAll<HTMLElement>('section,article,aside,div,li,details,form,footer,dl,fieldset,figure,a'))){
+    if(changed.has(box)||box.closest('nav,[role="navigation"],button,dialog,[role="dialog"],[role="button"],[class*="button"],[class*="modal"],[class*="overlay"],[class*="lightbox"]'))continue
+    if(!box.textContent?.trim()||box.querySelector('#chay-stats-frame'))continue
+    const css=getComputedStyle(box)
+    if(css.backgroundClip==='text'||['fixed','sticky'].includes(css.position)||css.backgroundImage.includes('url('))continue
+    const card=box.matches('article,aside,details,form,fieldset,figure')||/(card|panel|dossier|profile|metric|tile|activity|score|rank|raid|rio-|recent|widget|stat|feature|item|row|box|download|support|feedback|addon|clip|community|contact)/i.test(box.className)
+    const border=parseFloat(css.borderTopWidth)>0||parseFloat(css.borderLeftWidth)>0||parseFloat(css.borderRadius)>0
+    const section=box.matches('section,footer')
+    if(!section&&!card&&!border)continue
+    if(box.matches('a')&&!box.querySelector('h2,h3,h4,p,div'))continue
+    const color=css.backgroundColor.match(/[\d.]+/g)?.map(Number)
+    const gradient=css.backgroundImage.includes('gradient(')
+    if(!gradient&&(!color||(color[3]??1)<.35||Math.max(...color.slice(0,3))>105))continue
+    if(gradient&&/button|badge|progress|accent|bar-fill/i.test(box.className))continue
+    if(box.matches('div')&&box.querySelector('section'))continue
+    if(box.offsetWidth&&box.offsetWidth<92)continue
+    const inner=box.parentElement?.closest('[data-chay-glass="panel"],[data-chay-glass="inner"]')
+    box.dataset.chayGlass=section?'section':inner?'inner':'panel'
+    if(gradient)box.dataset.chayGradient='yes'
+    changed.add(box)
+   }
+  }
+  applyGlass()
+  let frame=0
+  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(applyGlass)}
+  const observer=new MutationObserver(schedule)
+  observer.observe(document.body,{childList:true,subtree:true})
+  window.addEventListener('resize',schedule)
+  return ()=>{
+   observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',schedule)
+   changed.forEach(box=>{delete box.dataset.chayGlass;delete box.dataset.chayGradient})
+   style.remove()
+  }
+ },[])
+
+ useEffect(()=>{
   const canvas=document.createElement('canvas')
   const c=canvas.getContext('2d')
   if(!c)return
