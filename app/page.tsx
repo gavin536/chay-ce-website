@@ -259,6 +259,8 @@ export default async function Home() {
       </header>
 
       <section id="home" className="hero-section">
+        <p className="panel-kicker ce-site-version">CHAY_CE // V2.0.0</p>
+        <style>{`#home.hero-section{position:relative}#home>.ce-site-version{position:absolute;top:14px;left:clamp(22px,7vw,92px);margin:0;z-index:2;pointer-events:none;font-size:clamp(11px,1vw,14px);line-height:1.3;text-shadow:0 1px 4px black}`}</style>
         <div className="hero-copy">
           <p className="eyebrow">Streaming • UI Systems • MMO Visuals • Community</p>
 
@@ -300,7 +302,7 @@ main.site-shell .hero-copy>.hero-subtitle{max-width:585px;font-size:clamp(17px,1
         </div>
 
         <aside className="feature-panel" aria-label="Launch version panel">
-          <p className="panel-kicker">CHAY_CE // V2.0.0</p>
+          
 
           <div className="video-frame">
             <video
