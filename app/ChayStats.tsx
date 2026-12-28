@@ -54,6 +54,52 @@ export default function ChayStats(){
 
 
  useEffect(()=>{
+  const bg=document.createElement('div')
+  bg.setAttribute('aria-hidden','true')
+  bg.id='chay-dragon-stage'
+  let url='',best=0,size='cover',pos='center center'
+  const candidates=document.querySelectorAll<HTMLElement>('html,body,main,section,div,img')
+  candidates.forEach(el=>{
+   if(el.closest('nav,article,dialog,button,video,figure'))return
+   const rect=el.getBoundingClientRect()
+   if(rect.width<innerWidth*.48&&rect.height<innerHeight*.5)return
+   for(const pseudo of [null,'::before','::after']){
+    const cs=getComputedStyle(el,pseudo)
+    if(pseudo&&cs.content==='none')continue
+    const img=!pseudo&&el instanceof HTMLImageElement
+    const src=img?(el.currentSrc||el.src):cs.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1]
+    if(!src)continue
+    const fixed=cs.position==='fixed'||cs.backgroundAttachment.includes('fixed')
+    const named=/dragon|chay|backdrop|background|wallpaper/i.test(src+' '+el.className)
+    const score=(fixed?12:0)+(named?6:0)+(el.matches('html,body,main')?7:0)+(rect.width>=innerWidth*.85?3:0)
+    if(score<=best||score<6)continue
+    best=score;url=src
+    size=img?(cs.objectFit==='contain'?'contain':'cover'):cs.backgroundSize.split(',').pop()?.trim()||'cover'
+    if(size==='auto')size='cover'
+    pos=img?cs.objectPosition:cs.backgroundPosition.split(',').pop()?.trim()||'center'
+   }
+  })
+  const layout=document.createElement('style')
+  layout.textContent='[data-chay-glass]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important} [data-chay-glass="panel"]{background-color:rgba(8,2,4,.14)!important} [data-chay-glass="inner"]{background-color:rgba(4,1,2,.05)!important} [data-chay-glass="section"]{background:transparent!important} [data-chay-glass]::before,[data-chay-glass]::after{backdrop-filter:none!important} @media(prefers-contrast:more){[data-chay-glass]{background-color:#090506eb!important}}'
+  document.head.appendChild(layout)
+  if(url){
+   bg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;background-repeat:no-repeat;opacity:.38'
+   bg.style.backgroundImage='url('+JSON.stringify(url)+')'
+   bg.style.backgroundPosition=pos
+   bg.style.backgroundSize=size
+   const main=document.querySelector('main')
+   if(main){
+    bg.style.zIndex='-1'
+    const scope='main[data-ce-stage]'
+    layout.textContent+=scope+'{isolation:isolate!important;background:#030001!important}' +scope+'::before,'+scope+'::after,'+scope+' section::after,'+scope+' section::before{background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}'+scope+' section{background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}'
+    const image=new Image()
+    image.onload=()=>{if(layout.isConnected){main.dataset.ceStage='yes';main.prepend(bg)}}
+    image.src=url
+   }
+  }
+  return ()=>{bg.remove();layout.remove();document.querySelector('main')?.removeAttribute('data-ce-stage')}
+ },[])
+ useEffect(()=>{
   const canvas=document.createElement('canvas')
   const c=canvas.getContext('2d')
   if(!c)return
@@ -106,6 +152,29 @@ export default function ChayStats(){
     }
     c.restore()
    }
+   for(let side=0;side<2;side++){
+    c.save()
+    c.translate(side?w:0,h);c.scale(side?-1:1,-1)
+    const span=Math.min(w*.24,310)
+    for(let j=0;j<27;j++){
+     const seed=j*17.13+side*8.1
+     const phase=(time*(.42+.13*Math.sin(seed))+j*.618+side*.31)%1
+     const x=span*(j%9)/9
+     const height=(.55+.45*Math.sin(seed+2))*(1-x/span*.8)*Math.min(h*.52,450)
+     const width=span*(.072+.034*Math.cos(seed))
+     const drift=Math.sin(phase*5+seed)*width
+     c.save();c.translate(x,phase*height*.36-10)
+     c.globalAlpha=Math.sin(phase*Math.PI)*.72
+     const length=height*(.6+phase*.58)
+     const g=c.createLinearGradient(0,0,0,length)
+     g.addColorStop(0,'#ff260000');g.addColorStop(.18,'#ff5100');g.addColorStop(.54,'#ff1800bb');g.addColorStop(1,'#ae000000')
+     c.fillStyle=g;c.beginPath();c.moveTo(-width,0)
+     c.bezierCurveTo(-width*1.4,length*.32,drift+width,length*.46,drift*1.8,length)
+     c.bezierCurveTo(drift+width*2,length*.52,width*.55,length*.35,width,0)
+     c.closePath();c.fill();c.restore()
+    }
+    c.restore()
+   }
    for(const p of sparks.slice(0,Math.min(145,Math.ceil(w*h/10000)+22))){
     const u=(p.y+time*p.speed/(h+70))%1
     const x=p.x*w+Math.sin(time*1.3+p.phase)*16+Math.cos(time*.55+p.phase)*21
@@ -123,6 +192,15 @@ export default function ChayStats(){
   let override:boolean|null=null
   try{const value=localStorage.getItem('ce-fire-choice');if(value!==null)override=value==='on'}catch{}
   const enabled=()=>override??(!motion.matches)
+  const toggle=document.createElement('button')
+  toggle.type='button'
+  toggle.style.cssText='position:fixed;bottom:16px;right:16px;z-index:10001;border:1px solid #ed433d;border-radius:22px;background:#140406ed;color:white;font:bold 13px Arial;padding:10px 16px;cursor:pointer;box-shadow:0 2px 14px #0009'
+  document.body.appendChild(toggle)
+  toggle.onclick=()=>{
+   override=!enabled()
+   try{localStorage.setItem('ce-fire-choice',override?'on':'off')}catch{}
+   sync()
+  }
   const report=()=>document.querySelector<HTMLIFrameElement>('#chay-stats-frame')?.contentWindow?.postMessage({fire:enabled()},location.origin)
   const receive=(e:MessageEvent)=>{
    if(e.origin!==location.origin||e.source!==document.querySelector<HTMLIFrameElement>('#chay-stats-frame')?.contentWindow)return
@@ -134,16 +212,17 @@ export default function ChayStats(){
   }
   window.addEventListener('message',receive)
   const sync=()=>{
+   toggle.textContent=enabled()?'Pause flames':'▶ Play flames'
    report()
    cancelAnimationFrame(id)
-   if(!enabled()||document.hidden){canvas.remove();return}
-   document.body.appendChild(canvas);resize();id=requestAnimationFrame(draw)
+   if(document.hidden){canvas.remove();return}
+   document.body.appendChild(canvas);resize();last=-100;if(enabled())id=requestAnimationFrame(draw);else if(override===null){draw(1500);cancelAnimationFrame(id)}else canvas.remove()
   }
-  window.addEventListener('resize',resize)
+  window.addEventListener('resize',sync)
   motion.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
   sync()
-  return ()=>{window.removeEventListener("message",receive);cancelAnimationFrame(id);canvas.remove();window.removeEventListener('resize',resize);motion.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
+  return ()=>{toggle.remove();window.removeEventListener("message",receive);cancelAnimationFrame(id);canvas.remove();window.removeEventListener('resize',sync);motion.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
  },[])
 
  useEffect(()=>{
