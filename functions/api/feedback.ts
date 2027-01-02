@@ -121,7 +121,7 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
   let phase:Result = "TOKEN";
   try {
     const token = await fetch("https://discord.com/api/v10/oauth2/token", {
-      method:"POST", redirect:"error",
+      method:"POST", redirect:"manual",
       headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json",
         "User-Agent":agent, Authorization:"Basic "+btoa(id+":"+secret)},
       body:new URLSearchParams({code,redirect_uri:callback,grant_type:"authorization_code"}).toString()
@@ -135,7 +135,7 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     }
     phase = "PROFILE";
     const profile = await fetch("https://discord.com/api/v10/users/@me", {
-      redirect:"error",headers:{"User-Agent":agent,Authorization:"Bearer "+payload.access_token}
+      redirect:"manual",headers:{"User-Agent":agent,Authorization:"Bearer "+payload.access_token}
     });
     if (!profile.ok) return finish(profile.status === 429 ? "LIMIT" : "PROFILE",profile.status);
     const {id:userId,username} = await profile.json() as {id:string;username:string};
