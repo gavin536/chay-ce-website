@@ -68,7 +68,7 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
   const available = url.origin === site && !!secret && isDiscordUserId(id);
   if (q.get("action") === "status") {
     const user = available ? await identity(request, env) : null;
-    return Response.json({ available, username:user?.username, id:user?.id,
+    return Response.json({ loginBuild:"D3", available, username:user?.username, id:user?.id,
       key:env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY || "" }, {headers:noCache});
   }
   if (!available || !id || !secret) return new Response("Discord sign-in unavailable.", {status:503,headers:noCache});
@@ -93,6 +93,10 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     CLIENT: "The website could not authenticate with Discord. The site owner should check the OAuth2 client ID and secret in Cloudflare Production.",
     CODE: "The authorization code was rejected. Start a new sign-in from the feedback form. Do not refresh the callback.",
     LIMIT: "Discord is busy. Wait a few minutes before starting a new sign-in.",
+    CONFIG: "The site owner needs to check the Discord OAuth2 client secret in Cloudflare Production.",
+    PREPARE: "The website could not prepare the Discord sign-in request.",
+    NETWORK: "The website could not get a response from Discord. Try again later.",
+    READ: "The website could not read the response from Discord.",
     TOKEN: "The website could not exchange the sign-in code with Discord.",
     PROFILE: "The website could not retrieve your Discord profile.",
     ACCOUNT: "Discord returned an unsupported account record.",
@@ -100,17 +104,17 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     OK: "Close this tab and return to the feedback form. Check your connected account before submitting."
   };
   type Result = keyof typeof messages;
-  const finish = (result: Result, status?:number) => {
-    if (result !== "OK") console.warn("Discord feedback login",result,status || 0);
+  const finish = (result: Result, status?:number, kind = "") => {
+    if (result !== "OK") console.warn("Discord feedback login",result,status || 0,kind);
     const nonce = crypto.randomUUID();
     headers.set("Content-Type","text/html; charset=utf-8");
     headers.set("Content-Security-Policy","default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; frame-ancestors 'none'; base-uri 'none'");
     const title = result === "OK" ? "Discord connected" : "Discord sign-in incomplete";
-    const ref = result === "OK" ? "" : "<strong>Reference " + result + (status ? "-" + status : "") + "</strong>";
+    const ref = result === "OK" ? "" : "<strong>Reference " + result + (status ? "-" + status : kind ? "-" + kind : "") + "</strong>";
     return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Chay_CE | Discord</title><script nonce="${nonce}">history.replaceState(null,"","/api/feedback")</script>
       <style nonce="${nonce}">body{background:#090708;color:#eee;font:18px/1.55 system-ui;margin:14vh auto;padding:24px;max-width:34rem}main{border-top:3px solid #ce2029}strong{color:#ff8888}</style>
-      <main><p>CHAY_CE / Community feedback</p><h1>${title}</h1><p>${messages[result]}</p>${ref}</main>`,{headers});
+      <main><p>CHAY_CE / Community feedback / D3</p><h1>${title}</h1><p>${messages[result]}</p>${ref}</main>`,{headers});
   };
   const expected = cookie(request,"__Host-chayState");
   if (!expected) return finish("SESSION");
@@ -118,20 +122,24 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
   set("__Host-chayState","",0);
   if (!code) return finish("CANCELLED");
   const agent = "DiscordBot (https://chay-ce.com, 2.0.1)";
-  let phase:Result = "TOKEN";
+  if (!/^[\x21-\x7e]+$/.test(secret) || /^\*+$/.test(secret) || /^["']|["']$/.test(secret)) return finish("CONFIG");
+  let phase:Result = "PREPARE";
   try {
-    const token = await fetch("https://discord.com/api/v10/oauth2/token", {
+    const exchange = new Request("https://discord.com/api/v10/oauth2/token", {
       method:"POST", redirect:"manual",
       headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json",
         "User-Agent":agent, Authorization:"Basic "+btoa(id+":"+secret)},
       body:new URLSearchParams({code,redirect_uri:callback,grant_type:"authorization_code"}).toString()
     });
+    phase = "NETWORK";
+    const token = await fetch(exchange);
+    phase = "READ";
     if (token.status === 429) return finish("LIMIT",429);
     const payload = await token.json().catch(()=>null) as {error?:string;access_token?:string}|null;
-    if (!token.ok || !payload?.access_token) {
+    if (!token.ok || typeof payload?.access_token !== "string" || !payload.access_token) {
       if (payload?.error === "invalid_client" || token.status === 401) return finish("CLIENT",token.status);
       if (payload?.error === "invalid_grant") return finish("CODE",token.status);
-      return finish("TOKEN",token.status);
+      return finish(token.ok ? "READ" : "TOKEN",token.status);
     }
     phase = "PROFILE";
     const profile = await fetch("https://discord.com/api/v10/users/@me", {
@@ -144,7 +152,16 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     const data = btoa(JSON.stringify({id:userId,username,until:Date.now()+900000}));
     set("__Host-chayUser",data+"."+await sign(data,secret),900);
     return finish("OK");
-  } catch { return finish(phase); }
+  } catch (err) {
+    // Map exceptions to fixed labels. Never log request data or raw exception text.
+    const message = err instanceof Error ? err.message : "";
+    const kind = /too many subrequests/i.test(message) ? "LIMIT" :
+      /network connection lost|connection reset|disconnected/i.test(message) ? "RESET" :
+      /timed? ?out/i.test(message) ? "TIMEOUT" :
+      /dns resolution|dns lookup/i.test(message) ? "DNS" :
+      err instanceof TypeError ? "TYPE" : "OTHER";
+    return finish(phase, undefined, kind);
+  }
 }
 
 function promotion(raw: string) {
