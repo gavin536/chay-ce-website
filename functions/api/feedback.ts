@@ -55,7 +55,7 @@ async function identity(request: Request, env: FeedbackEnv) {
   const raw = cookie(request, "__Host-chayUser");
   if (!raw || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_CLIENT_ID) return null;
   const [data, signature] = raw.split(".");
-  if (!data || !signature || signature !== await sign(data, env.DISCORD_CLIENT_SECRET)) return null;
+  if (!data || !signature || signature !== await sign(data, env.DISCORD_CLIENT_SECRET.trim())) return null;
   const user = JSON.parse(atob(data));
   return user.until > Date.now() && isDiscordUserId(user.id) ? user : null;
 }
@@ -63,8 +63,8 @@ async function identity(request: Request, env: FeedbackEnv) {
 export async function onRequestGet({ request, env }: PagesFunctionContext) {
   const url = new URL(request.url);
   const q = url.searchParams;
-  const id = env.DISCORD_CLIENT_ID;
-  const secret = env.DISCORD_CLIENT_SECRET;
+  const id = env.DISCORD_CLIENT_ID?.trim();
+  const secret = env.DISCORD_CLIENT_SECRET?.trim();
   const available = url.origin === site && !!secret && isDiscordUserId(id);
   if (q.get("action") === "status") {
     const user = available ? await identity(request, env) : null;
@@ -86,30 +86,65 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
   }
   const code = q.get("code");
   const state = q.get("state");
-  const finish = (ok:boolean) => {
-    headers.set("Content-Type","text/html; charset=utf-8");
-    headers.set("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'");
-    return new Response("<title>Chay_CE</title><h1>" + (ok ? "Discord connected" : "Discord connection failed") +
-      "</h1><p>Close this tab and return to the feedback form." + (ok ? "" : " Try signing in again or choose email.") + "</p>", {headers});
+  const messages = {
+    SESSION: "The login cookie was missing or expired. Allow cookies for chay-ce.com and sign in again in one tab.",
+    STATE: "Another sign-in may have started. Close the other login tabs and start again.",
+    CANCELLED: "Discord authorization was cancelled. Return to the form to try again.",
+    CLIENT: "The website could not authenticate with Discord. The site owner should check the OAuth2 client ID and secret in Cloudflare Production.",
+    CODE: "The authorization code was rejected. Start a new sign-in from the feedback form. Do not refresh the callback.",
+    LIMIT: "Discord is busy. Wait a few minutes before starting a new sign-in.",
+    TOKEN: "The website could not exchange the sign-in code with Discord.",
+    PROFILE: "The website could not retrieve your Discord profile.",
+    ACCOUNT: "Discord returned an unsupported account record.",
+    SAVE: "The website could not save your sign-in. Allow cookies and sign in again.",
+    OK: "Close this tab and return to the feedback form. Check your connected account before submitting."
   };
-  if (!state || state !== cookie(request,"__Host-chayState")) return finish(false);
+  type Result = keyof typeof messages;
+  const finish = (result: Result, status?:number) => {
+    if (result !== "OK") console.warn("Discord feedback login",result,status || 0);
+    const nonce = crypto.randomUUID();
+    headers.set("Content-Type","text/html; charset=utf-8");
+    headers.set("Content-Security-Policy","default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; frame-ancestors 'none'; base-uri 'none'");
+    const title = result === "OK" ? "Discord connected" : "Discord sign-in incomplete";
+    const ref = result === "OK" ? "" : "<strong>Reference " + result + (status ? "-" + status : "") + "</strong>";
+    return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Chay_CE | Discord</title><script nonce="${nonce}">history.replaceState(null,"","/api/feedback")</script>
+      <style nonce="${nonce}">body{background:#090708;color:#eee;font:18px/1.55 system-ui;margin:14vh auto;padding:24px;max-width:34rem}main{border-top:3px solid #ce2029}strong{color:#ff8888}</style>
+      <main><p>CHAY_CE / Community feedback</p><h1>${title}</h1><p>${messages[result]}</p>${ref}</main>`,{headers});
+  };
+  const expected = cookie(request,"__Host-chayState");
+  if (!expected) return finish("SESSION");
+  if (!state || state !== expected) return finish("STATE");
   set("__Host-chayState","",0);
-  if (!code) return finish(false);
+  if (!code) return finish("CANCELLED");
+  const agent = "DiscordBot (https://chay-ce.com, 2.0.1)";
+  let phase:Result = "TOKEN";
   try {
     const token = await fetch("https://discord.com/api/v10/oauth2/token", {
-      method:"POST", body:new URLSearchParams({client_id:id,client_secret:secret,code,
-        redirect_uri:callback, grant_type:"authorization_code"})
+      method:"POST", redirect:"error",
+      headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json",
+        "User-Agent":agent, Authorization:"Basic "+btoa(id+":"+secret)},
+      body:new URLSearchParams({code,redirect_uri:callback,grant_type:"authorization_code"}).toString()
     });
-    if (!token.ok) return finish(false);
-    const {access_token} = await token.json() as {access_token:string};
-    const profile = await fetch("https://discord.com/api/v10/users/@me", {headers:{Authorization:"Bearer " + access_token}});
-    if (!profile.ok) return finish(false);
+    if (token.status === 429) return finish("LIMIT",429);
+    const payload = await token.json().catch(()=>null) as {error?:string;access_token?:string}|null;
+    if (!token.ok || !payload?.access_token) {
+      if (payload?.error === "invalid_client" || token.status === 401) return finish("CLIENT",token.status);
+      if (payload?.error === "invalid_grant") return finish("CODE",token.status);
+      return finish("TOKEN",token.status);
+    }
+    phase = "PROFILE";
+    const profile = await fetch("https://discord.com/api/v10/users/@me", {
+      redirect:"error",headers:{"User-Agent":agent,Authorization:"Bearer "+payload.access_token}
+    });
+    if (!profile.ok) return finish(profile.status === 429 ? "LIMIT" : "PROFILE",profile.status);
     const {id:userId,username} = await profile.json() as {id:string;username:string};
-    if (!isDiscordUserId(userId) || !/^[a-z0-9_.]{2,32}$/i.test(username)) return finish(false);
+    if (!isDiscordUserId(userId) || typeof username !== "string" || !/^[a-z0-9_.]{2,32}$/i.test(username)) return finish("ACCOUNT");
+    phase = "SAVE";
     const data = btoa(JSON.stringify({id:userId,username,until:Date.now()+900000}));
     set("__Host-chayUser",data+"."+await sign(data,secret),900);
-    return finish(true);
-  } catch { return finish(false); }
+    return finish("OK");
+  } catch { return finish(phase); }
 }
 
 function promotion(raw: string) {
