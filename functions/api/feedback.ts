@@ -1,4 +1,8 @@
 type FeedbackEnv = {
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
   DISCORD_BOT_TOKEN?: string;
   DISCORD_TARGET_USER_ID?: string;
 };
@@ -32,14 +36,102 @@ const rateLimits = new Map<string, RateLimitEntry>();
 const rateLimitWindowMs = 15 * 60 * 1000;
 const maxRequestsPerWindow = 4;
 
-export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: corsHeaders(),
-  });
+const site = "https://chay-ce.com";
+const callback = site + "/api/feedback";
+const noCache = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
+
+function cookie(request: Request, name: string) {
+  return request.headers.get("cookie")?.split(/; */).find(x => x.startsWith(name + "="))?.slice(name.length + 1);
+}
+
+async function sign(data: string, secret: string) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const bytes = await crypto.subtle.sign("HMAC", key, enc.encode("chay-feedback:" + data));
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
+}
+
+async function identity(request: Request, env: FeedbackEnv) {
+  const raw = cookie(request, "__Host-chayUser");
+  if (!raw || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_CLIENT_ID) return null;
+  const [data, signature] = raw.split(".");
+  if (!data || !signature || signature !== await sign(data, env.DISCORD_CLIENT_SECRET)) return null;
+  const user = JSON.parse(atob(data));
+  return user.until > Date.now() && isDiscordUserId(user.id) ? user : null;
+}
+
+export async function onRequestGet({ request, env }: PagesFunctionContext) {
+  const url = new URL(request.url);
+  const q = url.searchParams;
+  const id = env.DISCORD_CLIENT_ID;
+  const secret = env.DISCORD_CLIENT_SECRET;
+  const available = url.origin === site && !!secret && isDiscordUserId(id);
+  if (q.get("action") === "status") {
+    const user = available ? await identity(request, env) : null;
+    return Response.json({ available, username:user?.username, id:user?.id,
+      key:env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY || "" }, {headers:noCache});
+  }
+  if (!available || !id || !secret) return new Response("Discord sign-in unavailable.", {status:503,headers:noCache});
+  const headers = new Headers(noCache);
+  const set = (name:string, value:string, age:number) =>
+    headers.append("Set-Cookie", name + "=" + value + "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=" + age);
+  if (q.get("action") === "login") {
+    const state = crypto.randomUUID();
+    set("__Host-chayState",state,600);
+    set("__Host-chayUser","",0);
+    headers.set("Location", "https://discord.com/oauth2/authorize?" + new URLSearchParams({
+      client_id:id, response_type:"code", redirect_uri:callback, scope:"identify", state
+    }));
+    return new Response(null,{status:302,headers});
+  }
+  const code = q.get("code");
+  const state = q.get("state");
+  const finish = (ok:boolean) => {
+    headers.set("Content-Type","text/html; charset=utf-8");
+    headers.set("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'");
+    return new Response("<title>Chay_CE</title><h1>" + (ok ? "Discord connected" : "Discord connection failed") +
+      "</h1><p>Close this tab and return to the feedback form." + (ok ? "" : " Try signing in again or choose email.") + "</p>", {headers});
+  };
+  if (!state || state !== cookie(request,"__Host-chayState")) return finish(false);
+  set("__Host-chayState","",0);
+  if (!code) return finish(false);
+  try {
+    const token = await fetch("https://discord.com/api/v10/oauth2/token", {
+      method:"POST", body:new URLSearchParams({client_id:id,client_secret:secret,code,
+        redirect_uri:callback, grant_type:"authorization_code"})
+    });
+    if (!token.ok) return finish(false);
+    const {access_token} = await token.json() as {access_token:string};
+    const profile = await fetch("https://discord.com/api/v10/users/@me", {headers:{Authorization:"Bearer " + access_token}});
+    if (!profile.ok) return finish(false);
+    const {id:userId,username} = await profile.json() as {id:string;username:string};
+    if (!isDiscordUserId(userId) || !/^[a-z0-9_.]{2,32}$/i.test(username)) return finish(false);
+    const data = btoa(JSON.stringify({id:userId,username,until:Date.now()+900000}));
+    set("__Host-chayUser",data+"."+await sign(data,secret),900);
+    return finish(true);
+  } catch { return finish(false); }
+}
+
+function promotion(raw: string) {
+  const text = raw.normalize("NFKC").toLowerCase().replace(/[\u200b-\u200f\ufeff]/g,"").replace(/[^a-z0-9]+/g," ");
+  const signals = [
+    /business growth|generate leads|grow your business|boost your sales|increase traffic/,
+    /special offer|limited time offer|no credit card|free trial|start (your|building) .*today/,
+    /automate customer support|ai powered (all in one|platform|blog)|capture leads|convert visitors/,
+    /seo services|guest post|link building|backlinks|digital marketing services/,
+    /schedule a demo|book a call|our services|we offer|contact us today|sign up now/,
+    /buy followers|cheap viewers|buy twitch|promote your channel|guaranteed followers/
+  ];
+  const links = raw.match(/https?:\/\/|www\./gi)?.length || 0;
+  return /hiber ?chat|buy (twitch )?(followers|viewers)/.test(text) ||
+    signals.filter(rule=>rule.test(text)).length + Number(links>0) >= 2 || links >= 4;
 }
 
 export async function onRequestPost({ request, env }: PagesFunctionContext) {
+  const origin = new URL(request.url).origin;
+  if (request.headers.get("origin") !== origin || !request.headers.get("content-type")?.startsWith("application/json")) {
+    return jsonResponse({error:"Submit feedback from the website."},403);
+  }
   const clientId = getClientId(request);
 
   if (isRateLimited(clientId)) {
@@ -70,14 +162,45 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
     return jsonResponse({ error: feedback.error }, 400);
   }
 
+  if (!isRecord(body)) return jsonResponse({error:"Invalid request."},400);
+  if (promotion([body.name,body.message].join(" "))) {
+    return jsonResponse({error:"Please remove advertising or promotional links."},400);
+  }
+  if (env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY) {
+    const token = body.challenge;
+    if (typeof token !== "string" || !token || token.length > 2048) return jsonResponse({error:"Complete the spam check."},400);
+    try {
+      const result = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method:"POST",body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token})
+      });
+      const check = await result.json() as {success:boolean;hostname:string;action:string};
+      if (!result.ok || !check.success || check.hostname !== new URL(origin).hostname || check.action !== "feedback")
+        return jsonResponse({error:"Spam check failed. Try again."},403);
+    } catch { return jsonResponse({error:"Spam check unavailable. Try again later."},503); }
+  }
+  let contact = "Anonymous feedback. No reply requested.";
+  let button: {label:string;url:string} | undefined;
+  if (body.method === "discord") {
+    const user = await identity(request,env);
+    if (!user || user.id !== body.account) return jsonResponse({error:"Connect Discord again or choose email."},400);
+    contact = "Verified Discord • `@" + user.username + "`";
+    button = {label:"Respond on Discord",url:"https://discord.com/users/" + user.id};
+  } else if (body.method === "email") {
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    if (email.length > 254 || email.includes("..") || email.includes(".@") || !/^[a-z0-9_+%-][a-z0-9._+%-]{0,63}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,63}$/i.test(email))
+      return jsonResponse({error:"Enter a valid email address."},400);
+    contact = "Email (unverified) • `" + email + "`";
+    button = {label:"Respond by email",url:site+"/reply#"+encodeURIComponent(email)};
+  } else if (body.method !== "anonymous") return jsonResponse({error:"Choose how to receive a reply."},400);
+
   const discordMessage = [
     "**NEW CHAY_CE WEBSITE FEEDBACK**",
     "",
     "**FROM:**",
-    feedback.value.name,
+    feedback.value.name.replace(/[`*_~|<>]/g," "),
     "",
-    "**DISCORD:**",
-    feedback.value.discord || "Not provided",
+    "**CONTACT:**",
+    contact,
     "",
     "**TYPE:**",
     feedback.value.type,
@@ -92,7 +215,7 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
   try {
     await logDiscordDiagnostics(env.DISCORD_BOT_TOKEN, env.DISCORD_TARGET_USER_ID);
     const channelId = await createDiscordDmChannel(env.DISCORD_BOT_TOKEN, env.DISCORD_TARGET_USER_ID);
-    await sendDiscordMessage(env.DISCORD_BOT_TOKEN, channelId, discordMessage);
+    await sendDiscordMessage(env.DISCORD_BOT_TOKEN, channelId, discordMessage, button);
   } catch (error) {
     console.error("Discord feedback delivery failed:", error instanceof Error ? error.message : String(error));
     return jsonResponse({ error: "Unable to send your suggestion right now. Please try again later." }, 502);
@@ -102,14 +225,14 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
 }
 
 function validateFeedback(body: unknown):
-  | { ok: true; value: { name: string; discord: string; type: FeedbackType; message: string } }
+  | { ok: true; value: { name: string; type: FeedbackType; message: string } }
   | { ok: false; error: string } {
   if (!isRecord(body)) {
     return { ok: false, error: "Invalid feedback payload." };
   }
 
-  const name = sanitizeField(body.name, 80);
-  const discord = sanitizeField(body.discord, 80);
+  const name = body.method === "anonymous" ? "Anonymous" : sanitizeField(body.name, 80);
+
   const type = sanitizeField(body.type, 40);
   const message = sanitizeField(body.message, 1200);
   const website = sanitizeField(body.website, 120);
@@ -134,7 +257,6 @@ function validateFeedback(body: unknown):
     ok: true,
     value: {
       name,
-      discord,
       type: type as FeedbackType,
       message,
     },
@@ -355,11 +477,11 @@ async function createDiscordDmChannel(botToken: string, userId: string) {
   return body.id;
 }
 
-async function sendDiscordMessage(botToken: string, channelId: string, content: string) {
+async function sendDiscordMessage(botToken: string, channelId: string, content: string, button?: {label:string;url:string}) {
   const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
     method: "POST",
     headers: discordHeaders(botToken),
-    body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+    body: JSON.stringify({ content, components:button ? [{type:1,components:[{type:2,style:5,...button}]}] : [], allowed_mentions: { parse: [] } }),
   });
 
   if (!response.ok) {
@@ -380,16 +502,8 @@ function jsonResponse(body: Record<string, unknown>, status: number) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...corsHeaders(),
+      ...noCache,
       "Content-Type": "application/json",
     },
   });
-}
-
-function corsHeaders() {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  };
 }

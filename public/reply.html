@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Reply to feedback | Chay_CE</title>
+<style>body{background:#090708;color:#eee;font:18px/1.6 system-ui;margin:12vh auto;padding:24px;max-width:34rem}main{border-top:3px solid #ce2029}strong{overflow-wrap:anywhere}a{background:#a50f19;padding:12px 18px;border-radius:6px;color:white;display:inline-block}a[hidden]{display:none}</style></head>
+<body><main><p>CHAY_CE &nbsp; / &nbsp; Community feedback</p><h1>Reply by email</h1>
+<strong id="address">Invalid email link</strong><p>The visitor supplied this address. Check it before sending. Your email address will be visible to the recipient.</p>
+<a hidden id="reply">Open email app</a></main>
+<script>
+try {
+ const address=decodeURIComponent(location.hash.slice(1));
+ if (/^[a-z0-9._+%-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(address) && address.length<=254) {
+  document.getElementById("address").textContent=address;
+  const link=document.getElementById("reply");
+  link.href="mailto:"+encodeURIComponent(address).replace("%40","@")+"?subject=Chay_CE%20website%20feedback";
+  link.hidden=false;
+ }
+} catch {}
+</script></body></html>
