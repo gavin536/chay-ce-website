@@ -36,7 +36,19 @@ export function CommunityFeedbackForm() {
     };
     void refresh();
     window.addEventListener("focus",refresh);
-    return () => { active = false; window.removeEventListener("focus",refresh); };
+    const visible = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener("visibilitychange",visible);
+    let channel: BroadcastChannel | undefined;
+    try {
+      channel = new BroadcastChannel("chay-feedback-login");
+      channel.onmessage = () => void refresh();
+    } catch { /* Focus and visibility changes also refresh the signed account. */ }
+    return () => {
+      active = false;
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",visible);
+      channel?.close();
+    };
   }, []);
   const key = config?.key;
   useEffect(() => {
@@ -136,13 +148,23 @@ export function CommunityFeedbackForm() {
             <input name="email" type="email" required maxLength={254} autoComplete="email" />
           </label> : <div>
             {config?.username && <p>Connected as @{config.username}</p>}
-            <a className="primary-button" href="/api/feedback?action=login" target="_blank" rel="noopener noreferrer">
+            <a className="primary-button" href="/api/feedback?action=login" target="_blank" rel="noopener noreferrer"
+              onClick={event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                const tab = window.open("about:blank", "_blank");
+                if (!tab) return;
+                try {
+                  tab.opener = null;
+                  tab.location.replace(event.currentTarget.href);
+                  event.preventDefault();
+                } catch { tab.close(); }
+              }}>
               {config?.username ? "Switch Discord account" : "Sign in with Discord"}
             </a>
           </div>}
         </div>
         <small>Chay receives your {method === "email" ? "email address" : "Discord username and profile link"} privately with this message.
-        {method === "discord" && " Return here after signing in. Your Discord settings may limit DMs."}</small>
+        {method === "discord" && " Sign-in opens in a new tab. Your draft stays here. Your Discord settings may limit DMs."}</small>
       </>}
 
       <label>

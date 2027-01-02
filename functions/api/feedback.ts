@@ -101,7 +101,7 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     PROFILE: "The website could not retrieve your Discord profile.",
     ACCOUNT: "Discord returned an unsupported account record.",
     SAVE: "The website could not save your sign-in. Allow cookies and sign in again.",
-    OK: "Close this tab and return to the feedback form. Check your connected account before submitting."
+    OK: "If this tab stays open, close it to return to your feedback draft."
   };
   type Result = keyof typeof messages;
   const finish = (result: Result, status?:number, kind = "") => {
@@ -114,7 +114,15 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Chay_CE | Discord</title><script nonce="${nonce}">history.replaceState(null,"","/api/feedback")</script>
       <style nonce="${nonce}">body{background:#090708;color:#eee;font:18px/1.55 system-ui;margin:14vh auto;padding:24px;max-width:34rem}main{border-top:3px solid #ce2029}strong{color:#ff8888}</style>
-      <main><p>CHAY_CE / Community feedback / D3</p><h1>${title}</h1><p>${messages[result]}</p>${ref}</main>`,{headers});
+      <main><p>CHAY_CE / Community feedback${result === "OK" ? "" : " / D3"}</p><h1>${title}</h1><p>${messages[result]}</p>${ref}</main>
+      ${result === "OK" ? `<script nonce="${nonce}">
+        try {
+          const channel = new BroadcastChannel("chay-feedback-login");
+          channel.postMessage("connected");
+          channel.close();
+        } catch {}
+        window.close();
+      </script>` : ""}`,{headers});
   };
   const expected = cookie(request,"__Host-chayState");
   if (!expected) return finish("SESSION");
